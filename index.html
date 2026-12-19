@@ -4227,6 +4227,7 @@ function handleRideSubmit(e) {
   if (!plane) { showErr("기종을 먼저 선택해 주세요."); return; }
   const date = get("date");
   if (!date) { showErr("날짜를 입력해 주세요."); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showErr("날짜를 YYYY-MM-DD 형식으로 다시 골라 주세요."); return; }
   const reg = get("reg").toUpperCase();
   const flightNo = get("flightNo").toUpperCase();
   const depAirport = get("depAirport").toUpperCase();
