@@ -1,0 +1,17 @@
+# 테일로그 (TailLog) PWA — Netlify 기본 설정
+# 별도 빌드 과정 없이 이 폴더를 그대로 배포합니다.
+
+[build]
+  publish = "."
+
+# Service Worker 는 업데이트 확인이 막히지 않게 캐시하지 않는다.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# 매니페스트는 올바른 MIME 타입으로 내려준다.
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"

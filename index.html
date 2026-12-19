@@ -1,0 +1,4763 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#CFE4F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1523" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="테일로그">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<title>테일로그</title>
+<style>
+/*
+ * TailLog(테일로그) — 공항 전망대 스포팅 시트
+ *  · 라이트(하늘빛 전망대): 맑은 낮 하늘빛(#CFE4F9 → #E8F2FC) + 흰 카드 + 선명한 네이비 실루엣
+ *  · 다크(야간 램프): 야간 램프(#0B1523 → #102238) + 짙은 슬레이트 카드 + 밝은 실루엣
+ *  · 기기 설정(라이트/다크)을 prefers-color-scheme 으로 자동 반영
+ */
+
+:root {
+  color-scheme: light dark;
+  --bg: #E8F2FC;
+  --bg-top: #CFE4F9;
+  --surface: #FFFFFF;
+  --surface-alt: #F3F8FE;
+  --ink: #0E1D31;
+  --ink-muted: #4A607A;
+  --line: rgba(14, 29, 49, 0.12);
+  --line-strong: rgba(14, 29, 49, 0.24);
+  --accent: #005BB8;
+  --accent-soft: #DCEBFF;
+  --on-accent: #FFFFFF;
+  --spotted: #0A6E4A;
+  --spotted-soft: #DCF5EB;
+  --spotted-border: rgba(10, 110, 74, 0.4);
+  --flown: #A9480A;
+  --flown-soft: #FDECE0;
+  --flown-border: rgba(169, 72, 10, 0.4);
+  --airbus: #0052A5;
+  --boeing: #1D4E89;
+  --cessna: #2F7D4C;
+  --other: #5A6B80;
+  --sil: #16304F;
+  --sil-sub: #3A6491;
+  --badge-bg: #EDF4FC;
+  --danger: #B3261E;
+  --danger-soft: #FDECEA;
+  --on-danger: #FFFFFF;
+  --warn: #8A5600;
+  --warn-soft: #FFF4D6;
+  --toast-bg: #0E1D31;
+  --toast-ink: #FFFFFF;
+  --track: #E1ECF8;
+  --rar-legendary-fg: #8A5600;
+  --rar-legendary-bg: #FFF2CF;
+  --rar-rare-fg: #5B3CC4;
+  --rar-rare-bg: #EEE8FF;
+  --rar-popular-fg: #0057B8;
+  --rar-popular-bg: #DCEBFF;
+  --rar-common-fg: #51677F;
+  --rar-common-bg: #EAEFF5;
+  --shadow: 0 6px 20px rgba(14, 29, 49, 0.08);
+  --radius: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B1523;
+    --bg-top: #102238;
+    --surface: #132235;
+    --surface-alt: #182B42;
+    --ink: #EFF5FC;
+    --ink-muted: #98AEC7;
+    --line: rgba(239, 245, 252, 0.11);
+    --line-strong: rgba(239, 245, 252, 0.22);
+    --accent: #52A8FF;
+    --accent-soft: rgba(82, 168, 255, 0.16);
+    --on-accent: #04121F;
+    --spotted: #3DD69E;
+    --spotted-soft: rgba(61, 214, 158, 0.16);
+    --spotted-border: rgba(61, 214, 158, 0.42);
+    --flown: #FF944D;
+    --flown-soft: rgba(255, 148, 77, 0.17);
+    --flown-border: rgba(255, 148, 77, 0.42);
+    --airbus: #6CB4FF;
+    --boeing: #88C2FF;
+    --cessna: #58D68D;
+    --other: #9FB3C8;
+    --sil: #D9ECFF;
+    --sil-sub: #5B9FE3;
+    --badge-bg: #1B3049;
+    --danger: #FF8A7A;
+    --danger-soft: rgba(255, 122, 107, 0.16);
+    --on-danger: #2A0A06;
+    --warn: #FFD166;
+    --warn-soft: rgba(255, 209, 102, 0.14);
+    --toast-bg: #EFF5FC;
+    --toast-ink: #0B1523;
+    --track: #0F1D2F;
+    --rar-legendary-fg: #FFD166;
+    --rar-legendary-bg: rgba(255, 209, 102, 0.16);
+    --rar-rare-fg: #C0A8FF;
+    --rar-rare-bg: rgba(183, 156, 255, 0.16);
+    --rar-popular-fg: #7CBCFF;
+    --rar-popular-bg: rgba(82, 168, 255, 0.16);
+    --rar-common-fg: #A9BCD2;
+    --rar-common-bg: rgba(169, 188, 210, 0.14);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 280px, var(--bg) 100%);
+  color: var(--ink);
+  font-family: "Pretendard", sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+body.modal-open { overflow: hidden; }
+
+button, input, textarea, select { font-family: inherit; }
+button { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 700px) {
+  .app { padding-left: 24px; padding-right: 24px; }
+}
+
+/* ---------- Header ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.head-text { flex: 1; min-width: 0; }
+
+.page-title {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.page-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.1s ease, opacity 0.12s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.btn:active { transform: scale(0.97); opacity: 0.92; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+.btn.danger-solid { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.btn.full { width: 100%; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-row .btn { flex: 1; min-width: 120px; }
+
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+}
+.icon-btn:active { transform: scale(0.95); }
+
+.link-btn {
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------- Stats strip ---------- */
+.stats-strip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stat-cell {
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 9px 4px;
+  text-align: center;
+  min-width: 0;
+}
+
+.stat-num {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.stat-num.spotted { color: var(--spotted); }
+.stat-num.flown { color: var(--flown); }
+.stat-num.accent { color: var(--accent); }
+
+.stat-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.bar-track {
+  position: relative;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--track);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.bar-track.lg { height: 12px; }
+
+.bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--spotted) 100%);
+  transition: width 0.35s cubic-bezier(.22,.8,.36,1);
+}
+
+.runway-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.runway-meta .mono { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 10.5px; letter-spacing: 0.08em; }
+
+/* ---------- Controls ---------- */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.search-wrap { position: relative; width: 100%; }
+
+.search-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 48px 0 40px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-input::placeholder { color: var(--ink-muted); opacity: 1; }
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 44px;
+  min-height: 46px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  min-width: 0;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.1s;
+}
+.chip:active { transform: scale(0.96); }
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 2px 8px;
+  min-height: 24px;
+}
+.result-text { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
+
+/* ---------- Aircraft grid ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 380px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 720px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1040px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.plane-card {
+  position: relative;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 0.12s ease, border-color 0.14s ease;
+}
+.plane-card:active { transform: scale(0.985); }
+.plane-card.is-flown { border-color: var(--flown-border); }
+.plane-card.is-spotted:not(.is-flown) { border-color: var(--spotted-border); }
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.icao-tag {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 7px;
+  border-radius: 7px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.pill.flown { background: var(--flown-soft); color: var(--flown); border-color: var(--flown-border); }
+.pill.spotted { background: var(--spotted-soft); color: var(--spotted); border-color: var(--spotted-border); }
+.pill.unseen { background: var(--surface-alt); color: var(--ink-muted); }
+.pill.plain { background: var(--surface-alt); color: var(--ink-muted); border-color: var(--line); }
+.pill.custom { background: var(--accent-soft); color: var(--accent); }
+.pill.rar-legendary { background: var(--rar-legendary-bg); color: var(--rar-legendary-fg); }
+.pill.rar-rare { background: var(--rar-rare-bg); color: var(--rar-rare-fg); }
+.pill.rar-popular { background: var(--rar-popular-bg); color: var(--rar-popular-fg); }
+.pill.rar-common { background: var(--rar-common-bg); color: var(--rar-common-fg); }
+
+.sil-box {
+  width: 100%;
+  height: 58px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+}
+.sil-box svg { width: 100%; height: 100%; max-width: 220px; display: block; }
+
+@media (min-width: 720px) {
+  .sil-box { height: 70px; }
+}
+
+.plane-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.plane-maker {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tail-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tail-chip {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--badge-bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.card-range {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: auto;
+}
+
+.quick-actions { display: flex; gap: 6px; }
+
+.mini-toggle {
+  min-height: 44px;
+  flex: 1;
+  min-width: 44px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.14s, color 0.14s, border-color 0.14s;
+}
+.mini-toggle:active { transform: scale(0.95); }
+.mini-toggle.on-spotted {
+  background: var(--spotted-soft);
+  color: var(--spotted);
+  border-color: var(--spotted);
+}
+.mini-toggle.on-flown {
+  background: var(--flown-soft);
+  color: var(--flown);
+  border-color: var(--flown);
+}
+
+.empty-box {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--ink-muted);
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px dashed var(--line-strong);
+  display: grid;
+  gap: 6px;
+}
+.empty-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+.empty-text { font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.empty-line { font-size: 13px; color: var(--ink-muted); padding: 6px 0; }
+
+/* ---------- Sheets / modals ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 16, 28, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 60;
+  padding: 0;
+}
+.backdrop.open { display: flex; }
+
+@media (min-width: 680px) {
+  .backdrop { align-items: center; padding: 24px; }
+}
+
+.sheet {
+  width: 100%;
+  max-width: 600px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 22px 22px 0 0;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+}
+
+@media (min-width: 680px) {
+  .sheet { border-radius: 22px; padding: 22px; }
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.sheet-head-text { flex: 1; min-width: 0; }
+
+.sheet-title {
+  margin: 6px 0 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.sheet-title.no-tag { margin-top: 0; }
+.sheet-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.sheet-sil {
+  width: 100%;
+  height: 112px;
+  border-radius: 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  margin: 12px 0 14px;
+}
+.sheet-sil svg { width: 100%; height: 100%; max-width: 340px; display: block; }
+
+.big-toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.big-toggle {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.big-toggle:active { transform: scale(0.97); }
+.big-toggle.on-spotted {
+  background: var(--spotted);
+  border-color: var(--spotted);
+  color: var(--on-accent);
+}
+.big-toggle.on-flown {
+  background: var(--flown);
+  border-color: var(--flown);
+  color: var(--on-accent);
+}
+
+.detail-summary {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.section-title {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.spec-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.spec-k { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+.spec-v {
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.spec-rows {
+  margin-top: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+.spec-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+}
+.spec-row:last-child { border-bottom: none; }
+.spec-row-label {
+  width: 64px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding-top: 1px;
+}
+.spec-row-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tip-list { display: grid; gap: 8px; }
+.tip-row { display: flex; align-items: flex-start; gap: 10px; }
+.tip-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.tip-text { flex: 1; font-size: 13.5px; line-height: 1.5; font-weight: 500; }
+
+.airline-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.airline-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--badge-bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.tail-list { display: grid; gap: 7px; }
+.tail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 4px 8px 12px;
+}
+.tail-info { flex: 1; min-width: 0; }
+.tail-reg {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+}
+.tail-meta { font-size: 12px; color: var(--ink-muted); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+.del-tail {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.del-tail:active { transform: scale(0.94); }
+
+.form-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.form-title { font-size: 13.5px; font-weight: 800; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field-wrap { display: grid; gap: 4px; min-width: 0; }
+.field-label { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+
+.field {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+.field::placeholder { color: var(--ink-muted); opacity: 1; }
+.field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea.field { resize: vertical; min-height: 84px; }
+.reg-input { text-transform: uppercase; }
+
+.form-error {
+  border-radius: 10px;
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  padding: 9px 10px;
+}
+
+.confirm-box {
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-alt);
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.confirm-box.danger { border-color: var(--danger); background: var(--danger-soft); }
+.confirm-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+.confirm-box.danger .confirm-title { color: var(--danger); }
+.confirm-text { font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.confirm-actions { display: flex; gap: 8px; }
+.confirm-actions .btn { flex: 1; }
+
+.lead { font-size: 13px; line-height: 1.5; color: var(--ink-muted); margin: 0 0 10px; }
+.preview-box {
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.preview-box .sil-wrap { width: 100%; height: 70px; display: flex; align-items: center; justify-content: center; }
+.preview-box svg { width: 100%; height: 100%; max-width: 280px; display: block; }
+.preview-caption { font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
+
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+
+.form-stack { display: grid; gap: 10px; }
+.footnote { font-size: 11.5px; line-height: 1.5; text-align: center; color: var(--ink-muted); margin: 12px 0 0; }
+
+/* ---------- Stats tab ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+
+.summary-card { display: grid; gap: 12px; }
+.summary-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.summary-pct {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.summary-label { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-top: 4px; }
+.summary-right { text-align: right; }
+.summary-fraction {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.summary-fraction-label { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
+
+.mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mini-stat { background: var(--surface-alt); border-radius: 10px; padding: 9px 4px; text-align: center; min-width: 0; }
+.mini-num {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.mini-num.spotted { color: var(--spotted); }
+.mini-num.flown { color: var(--flown); }
+.mini-num.accent { color: var(--accent); }
+.mini-label { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-top: 3px; }
+
+.list-card { display: grid; gap: 12px; padding: 14px; }
+
+.cov-row { display: grid; gap: 5px; }
+.cov-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cov-label-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.dot { width: 8px; height: 8px; border-radius: 4px; flex-shrink: 0; }
+.cov-label { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cov-count {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding-left: 4px;
+}
+.timeline-item {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px 10px 10px;
+  min-height: 44px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.1s;
+}
+.timeline-item:active { transform: scale(0.985); }
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--accent-soft);
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.timeline-body { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.timeline-reg {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+.timeline-plane { font-size: 12px; font-weight: 600; color: var(--ink-muted); overflow-wrap: anywhere; }
+.timeline-meta { font-size: 12px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.timeline-date {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+/* ---------- Settings tab ---------- */
+.info-card { display: grid; gap: 8px; }
+.info-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.info-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.info-text { font-size: 12.5px; line-height: 1.5; color: var(--ink-muted); }
+.info-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.info-stats strong { color: var(--ink); font-weight: 800; }
+
+.settings-card { padding: 0 14px; gap: 0; }
+
+.setting-block {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.setting-block:last-child { border-bottom: none; }
+.setting-title { font-size: 14px; font-weight: 800; }
+.setting-title.danger-title { color: var(--danger); }
+.setting-desc { font-size: 12.5px; line-height: 1.5; color: var(--ink-muted); }
+
+.backup-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.mono-area {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  min-height: 120px;
+  margin-top: 4px;
+}
+
+/* ---------- Bottom tab bar ---------- */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(14, 29, 49, 0.06);
+}
+.tabbar-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+}
+.tab-btn {
+  position: relative;
+  flex: 1;
+  min-height: 54px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 4px 2px;
+}
+.tab-btn:active { transform: scale(0.96); }
+.tab-btn.active { color: var(--accent); }
+.tab-btn.active::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.tab-btn svg { width: 22px; height: 22px; display: block; }
+
+/* ---------- Sort & favorites ---------- */
+.result-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.sort-wrap { display: inline-flex; align-items: center; gap: 5px; position: relative; }
+.sort-label { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+.sort-select {
+  min-height: 44px;
+  padding: 0 24px 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  max-width: 156px;
+}
+.sort-wrap::after {
+  content: "▾";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.fav-btn {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px -10px -12px -4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.fav-btn.on { color: var(--warn); }
+.fav-btn:active { transform: scale(0.92); }
+.fav-btn svg { width: 20px; height: 20px; display: block; }
+.card-note {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  background: var(--surface-alt);
+  border-radius: 8px;
+  padding: 4px 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sheet-head-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn.fav-toggle.on { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+.note-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.note-hint { font-size: 11.5px; color: var(--ink-muted); }
+
+/* ---------- Compare ---------- */
+.cmp-selects { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: end; margin-bottom: 12px; }
+.swap-btn { align-self: end; }
+.cmp-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 4px; }
+.cmp-side { min-width: 0; display: grid; gap: 5px; }
+.cmp-side .sil-box { height: 64px; }
+.cmp-name { font-size: 13px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.cmp-sub { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+.cmp-metric { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; display: grid; gap: 5px; }
+.cmp-metric-label { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.cmp-bar-row { display: grid; grid-template-columns: minmax(76px, 34%) minmax(0, 1fr); gap: 8px; align-items: center; }
+.cmp-bar-val { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 18px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+.cmp-bar-val.win { color: var(--ink); }
+.cmp-win-tag { font-family: "Pretendard", sans-serif; font-size: 10px; font-weight: 800; color: var(--accent); margin-left: 3px; }
+.cmp-bar-track { height: 12px; border-radius: 99px; background: var(--track); border: 1px solid var(--line); overflow: hidden; }
+.cmp-bar { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+.cmp-bar.fill-a { background: var(--accent); }
+.cmp-bar.fill-b { background: var(--spotted); }
+.cmp-text-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.cmp-text-a, .cmp-text-b { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.cmp-table { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-alt); }
+.cmp-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 9px 10px; border-bottom: 1px solid var(--line); align-items: start; }
+.cmp-row:last-child { border-bottom: none; }
+.cmp-row-k { font-size: 11px; font-weight: 700; color: var(--ink-muted); padding-top: 2px; }
+.cmp-row-v { font-size: 12.5px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; min-width: 0; }
+
+/* ---------- Quiz ---------- */
+.quiz-card { display: grid; gap: 10px; }
+.quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.quiz-score { display: flex; gap: 12px; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); align-items: baseline; }
+.quiz-score strong { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 22px; color: var(--ink); font-weight: 700; }
+.quiz-modes { margin: 0; }
+.quiz-prompt { display: grid; gap: 8px; }
+.quiz-sil { height: 96px; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 8px 14px; }
+.quiz-sil svg { width: 100%; height: 100%; max-width: 300px; display: block; }
+.quiz-tip { border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--line); padding: 14px; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.quiz-question { font-size: 13.5px; font-weight: 800; color: var(--ink); text-align: center; }
+.quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 360px) { .quiz-choices { grid-template-columns: 1fr; } }
+.quiz-choice {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.14s, background 0.14s;
+  overflow-wrap: anywhere;
+}
+.quiz-choice:active { transform: scale(0.97); }
+.quiz-choice.correct { background: var(--spotted-soft); border-color: var(--spotted); color: var(--spotted); }
+.quiz-choice.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.quiz-choice.dim { opacity: 0.55; }
+.quiz-choice:disabled { cursor: default; }
+.quiz-feedback { font-size: 12.5px; font-weight: 700; line-height: 1.45; padding: 9px 10px; border-radius: 10px; }
+.quiz-feedback.ok { background: var(--spotted-soft); color: var(--spotted); border: 1px solid var(--spotted-border); }
+.quiz-feedback.no { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+.quiz-feedback.hint { background: var(--surface-alt); color: var(--ink-muted); }
+
+/* ---------- Badges ---------- */
+.badge-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 600px) { .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.badge.unlocked { border-color: var(--accent); }
+.badge-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+}
+.badge.unlocked .badge-icon { background: var(--accent-soft); color: var(--accent); }
+.badge-glyph { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 24px; font-weight: 700; line-height: 1; }
+.badge-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.badge-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.badge-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+.badge-state { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.badge-state.locked-state { background: var(--surface-alt); color: var(--ink-muted); }
+.badge-desc { font-size: 11.5px; line-height: 1.4; color: var(--ink-muted); }
+.badge-progress { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+
+/* ---------- Distance & airports ---------- */
+.distance-card { display: grid; gap: 10px; }
+.distance-num { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 42px; font-weight: 700; line-height: 1; color: var(--ink); }
+.distance-unit { font-size: 18px; color: var(--ink-muted); font-family: "Pretendard", sans-serif; font-weight: 700; }
+.distance-sub { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-top: 4px; }
+.rank-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.rank-num { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 18px; font-weight: 700; color: var(--accent); text-align: center; }
+.rank-main { min-width: 0; display: grid; gap: 4px; }
+.rank-label { font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-count { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 12px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+.route-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.route-codes { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.route-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+.route-km { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 18px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+/* ---------- Logbook ---------- */
+.form-required-note { font-size: 11.5px; line-height: 1.45; color: var(--ink-muted); }
+.form-required-note strong { color: var(--ink); font-weight: 800; }
+.logbook-more {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0 10px;
+  margin-top: 2px;
+}
+.logbook-more > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  list-style-position: inside;
+}
+.logbook-more > summary .summary-sub { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+.logbook-grid { display: grid; gap: 8px; padding: 4px 0 12px; }
+.group-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  margin-top: 2px;
+}
+.logbook-grid .group-label:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+
+.tail-item { align-items: flex-start; }
+.tail-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.tail-subnote { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
+.log-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.log-tag {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--badge-bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.tail-note { font-size: 12.5px; line-height: 1.45; color: var(--ink-muted); margin-top: 5px; overflow-wrap: anywhere; }
+.tail-actions { display: flex; flex-direction: column; flex-shrink: 0; }
+.icon-mini {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon-mini:active { transform: scale(0.94); }
+.pill.kind-flown { background: var(--flown-soft); color: var(--flown); border-color: var(--flown-border); }
+.pill.kind-spotted { background: var(--spotted-soft); color: var(--spotted); border-color: var(--spotted-border); }
+.pill.kind-photo { background: var(--accent-soft); color: var(--accent); }
+.timeline-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.timeline-top .timeline-date { margin-left: auto; padding-top: 0; }
+.timeline-tags { margin-top: 4px; }
+.timeline-note { font-size: 12px; line-height: 1.4; color: var(--ink-muted); margin-top: 4px; overflow-wrap: anywhere; }
+.quiz-choice-icao {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-left: 3px;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(14px);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 90;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ================= 도감 탭 ================= -->
+  <section class="panel" id="panel-dex" role="tabpanel" aria-label="도감">
+    <header class="page-head">
+      <div class="head-text">
+        <h1 class="page-title">테일로그</h1>
+        <p class="page-sub">TailLog · 내 항공기 도감 · 등록부호 스포팅</p>
+      </div>
+      <button class="btn primary" id="openAddBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        기종 추가
+      </button>
+    </header>
+
+    <section class="stats-strip" aria-label="도감 달성 현황">
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">전체 기종</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num spotted" id="statSpotted">0</div>
+          <div class="stat-label">목격함</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num flown" id="statFlown">0</div>
+          <div class="stat-label">탑승함</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num accent" id="statTails">0</div>
+          <div class="stat-label">등록부호</div>
+        </div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="runwayFill" style="width: 0%"></div>
+      </div>
+      <div class="runway-meta">
+        <span id="runwayPct">0% 수집</span>
+        <span class="mono">SPOTTING LOG</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="기종명, ICAO(A359), 항공사, HL번호 검색" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="도감 검색">
+        <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="filter-row" id="filterRow" role="group" aria-label="분류 필터"></div>
+    </section>
+
+    <div class="result-row">
+      <span class="result-text" id="resultCount"></span>
+      <div class="result-actions">
+        <button class="link-btn" id="resetFilters" type="button" hidden>필터 초기화</button>
+        <label class="sort-wrap">
+          <span class="sort-label">정렬</span>
+          <select id="sortSelect" class="sort-select" aria-label="도감 정렬">
+            <option value="default">기본</option>
+            <option value="name">이름순</option>
+            <option value="range">항속거리순</option>
+            <option value="rarity">희귀도순</option>
+            <option value="recent">최신기록순</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <main class="grid" id="grid"></main>
+  </section>
+
+  <!-- ================= 비교·퀴즈 탭 ================= -->
+  <section class="panel" id="panel-compare" role="tabpanel" aria-label="비교·퀴즈" hidden>
+    <header class="page-head">
+      <div class="head-text">
+        <h1 class="page-title">비교 · 퀴즈</h1>
+        <p class="page-sub">두 기종 나란히 비교 · 실루엣과 구별 포인트 퀴즈</p>
+      </div>
+    </header>
+    <div id="compareRoot"></div>
+    <div id="quizRoot"></div>
+  </section>
+
+  <!-- ================= 내 로그·통계 탭 ================= -->
+  <section class="panel" id="panel-stats" role="tabpanel" aria-label="내 로그·통계" hidden>
+    <div id="statsRoot"></div>
+  </section>
+
+  <!-- ================= 설정 탭 ================= -->
+  <section class="panel" id="panel-settings" role="tabpanel" aria-label="설정" hidden>
+    <div id="settingsRoot"></div>
+  </section>
+
+</div>
+
+<!-- ================= 기종 상세 시트 ================= -->
+<div class="backdrop" id="detailBackdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="기종 상세" id="detailSheet"></div>
+</div>
+
+<!-- ================= 기종 추가 모달 ================= -->
+<div class="backdrop" id="addBackdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="sheet-head">
+      <div class="sheet-head-text">
+        <h2 class="sheet-title no-tag" id="addTitle">새 기종 추가</h2>
+        <div class="sheet-sub">도감에 없는 해외 기체·화물기·경비행기도 직접 추가할 수 있어요</div>
+      </div>
+      <button class="icon-btn" id="closeAddBtn" type="button" aria-label="닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <p class="lead">도감에 없는 해외 항공사 기체나 화물기, 경비행기도 직접 추가할 수 있어요. 추가한 기종은 ‘일반’ 등급으로 내 도감에 저장됩니다.</p>
+
+    <div class="preview-box">
+      <div class="sil-wrap" id="addSilPreview"></div>
+      <div class="preview-caption">분류에 맞는 기본 실루엣이 함께 표시돼요</div>
+    </div>
+
+    <div class="chip-wrap" role="group" aria-label="기종 분류">
+      <button class="chip" data-add-cat="wide" type="button">광동체(장거리)</button>
+      <button class="chip" data-add-cat="narrow" type="button">협동체(중·단거리)</button>
+      <button class="chip" data-add-cat="ga" type="button">훈련기</button>
+    </div>
+
+    <form id="addForm" class="form-stack" novalidate>
+      <label class="field-wrap">
+        <span class="field-label">기종명 *</span>
+        <input class="field" name="name" maxlength="40" placeholder="예: Boeing 747-400F" autocomplete="off">
+      </label>
+      <div class="form-row">
+        <label class="field-wrap">
+          <span class="field-label">ICAO 코드 *</span>
+          <input class="field" name="icao" maxlength="10" placeholder="예: B744" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+        <label class="field-wrap">
+          <span class="field-label">제조사</span>
+          <input class="field" name="maker" maxlength="30" placeholder="예: Boeing" autocomplete="off">
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field-wrap">
+          <span class="field-label">전장</span>
+          <input class="field" name="length" maxlength="20" placeholder="예: 70.7m" autocomplete="off">
+        </label>
+        <label class="field-wrap">
+          <span class="field-label">날개폭</span>
+          <input class="field" name="wingspan" maxlength="20" placeholder="예: 64.4m" autocomplete="off">
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field-wrap">
+          <span class="field-label">전고</span>
+          <input class="field" name="height" maxlength="20" placeholder="예: 19.4m" autocomplete="off">
+        </label>
+        <label class="field-wrap">
+          <span class="field-label">항속거리</span>
+          <input class="field" name="range" maxlength="24" placeholder="예: 8,230km" autocomplete="off">
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field-wrap">
+          <span class="field-label">순항속도</span>
+          <input class="field" name="cruise" maxlength="20" placeholder="예: Mach 0.85" autocomplete="off">
+        </label>
+        <label class="field-wrap">
+          <span class="field-label">좌석 / 적재량</span>
+          <input class="field" name="seats" maxlength="40" placeholder="예: 최대 화물 113t" autocomplete="off">
+        </label>
+      </div>
+      <label class="field-wrap">
+        <span class="field-label">엔진</span>
+        <input class="field" name="engines" maxlength="50" placeholder="예: 4발 (GEnx-2B67)" autocomplete="off">
+      </label>
+      <label class="field-wrap">
+        <span class="field-label">운항 항공사</span>
+        <input class="field" name="airlines" maxlength="80" placeholder="쉼표로 구분 (예: 대한항공, 진에어)" autocomplete="off">
+      </label>
+      <label class="field-wrap">
+        <span class="field-label">스포팅 구별 포인트</span>
+        <textarea class="field" name="tips" rows="3" maxlength="400" placeholder="한 줄에 하나씩 입력&#10;예: 날개 끝이 위·아래로 갈라진 AT 윙렛"></textarea>
+      </label>
+      <label class="field-wrap">
+        <span class="field-label">한 줄 소개</span>
+        <input class="field" name="summary" maxlength="140" placeholder="도감 상세 화면에 표시될 짧은 설명" autocomplete="off">
+      </label>
+      <div class="form-error" id="addFormError" role="alert" hidden></div>
+      <button class="btn primary" type="submit">도감에 추가하기</button>
+      <p class="footnote" style="margin:0;">* 표시는 필수 입력이에요. 추가한 기종은 상세 화면에서 삭제할 수 있어요.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ================= 하단 탭 바 ================= -->
+<nav class="tabbar" aria-label="테일로그 탭">
+  <div class="tabbar-inner" role="tablist">
+    <button class="tab-btn active" data-tab="dex" type="button" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+      </svg>
+      <span>도감</span>
+    </button>
+    <button class="tab-btn" data-tab="compare" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3L4 7l4 4"></path>
+        <path d="M4 7h16"></path>
+        <path d="M16 21l4-4-4-4"></path>
+        <path d="M20 17H4"></path>
+      </svg>
+      <span>비교·퀴즈</span>
+    </button>
+    <button class="tab-btn" data-tab="stats" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 20V10"></path>
+        <path d="M10 20V4"></path>
+        <path d="M16 20v-7"></path>
+        <path d="M2 20h20"></path>
+      </svg>
+      <span>로그·통계</span>
+    </button>
+    <button class="tab-btn" data-tab="settings" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>설정</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==================================================================
+ * TailLog(테일로그) 미니앱 — 20기종 풀버전 단일 HTML
+ *  · projects/taillog-app/src/data/aircraft.ts 의 BASE_AIRCRAFT 20종 이식
+ *  · projects/taillog-app/src/components/AircraftSilhouette.tsx 의 SVG 이식
+ *  · 저장 키: 기존 미니앱과 같은 airdex_v1: 규칙 유지
+ *      airdex_v1:flag:<id>:spotted / :flown  ("1" | "0")
+ *      airdex_v1:tails:<id>                  (JSON array)
+ *      airdex_v1:custom_list                 (JSON array)
+ *  · 첫 로드 기본 표시: 저장된 기록이 없는 기종에 한해 본인 실제 탑승 3건(기본값).
+ *    페이지 로드 시 localStorage 에 자동으로 쓰지 않는다 — 탭/수정할 때만 저장.
+ * ================================================================== */
+
+const RARITY_LABELS = { common: "일반", popular: "인기", rare: "희귀", legendary: "전설" };
+const RARITY_ORDER = ["legendary", "rare", "popular", "common"];
+const CATEGORY_LABELS = { wide: "광동체", narrow: "협동체", ga: "훈련기" };
+const STATUS_LABELS = { passenger: "여객기", cargo: "화물기", upcoming: "도입 예정", trainer: "훈련기" };
+
+const BASE_AIRCRAFT = [
+  {
+    id: "a388",
+    name: "Airbus A380-800",
+    icao: "A388",
+    maker: "Airbus",
+    category: "wide",
+    rarity: "legendary",
+    status: "passenger",
+    engines: "4발 (Rolls-Royce Trent 970 / GP7270)",
+    length: "72.7m",
+    wingspan: "79.8m",
+    height: "24.1m",
+    range: "14,800km",
+    cruise: "Mach 0.85",
+    seats: "407~495석 (국적사 기준)",
+    airlines: ["대한항공(아시아나 통합)"],
+    sil: "a380",
+    tips: [
+      "머리부터 꼬리까지 이어진 완전한 2층 창문(Full Double-Deck) — 747은 앞쪽만 2층",
+      "4발 엔진 + 위아래로 뻗은 삼각형 윙팁 펜스(Wingtip Fence)",
+      "기체가 워낙 거대해서 멀리서 봐도 가장 통통하고 웅장한 실루엣"
+    ],
+    summary: "세계 최대 여객기. 국내에서는 대한항공(구 아시아나 기재 포함)만 운항하는 희귀 기종이에요."
+  },
+  {
+    id: "a359",
+    name: "Airbus A350-900",
+    icao: "A359",
+    maker: "Airbus",
+    category: "wide",
+    rarity: "rare",
+    status: "passenger",
+    engines: "2발 (Rolls-Royce Trent XWB-84)",
+    length: "66.8m",
+    wingspan: "64.8m",
+    height: "17.1m",
+    range: "15,372km",
+    cruise: "Mach 0.85",
+    seats: "311석 (대한항공 기준)",
+    airlines: ["대한항공(아시아나 통합)"],
+    sil: "a350",
+    tips: [
+      "조종실 창문 주변의 검은 선글라스 마스크(Zorro Mask) — 가장 확실한 포인트",
+      "위로 매끄럽게 곡선으로 말려 올라간 거대한 윙렛(샤클렛)",
+      "동체 절반 이상이 탄소복합재(CFRP) — 777보다 얇고 매끈한 동체 단면"
+    ],
+    summary: "조종실의 검은 선글라스 마스크와 곡선 윙렛이 트레이드마크인 차세대 광동체. 대한항공이 운항해요."
+  },
+  {
+    id: "a35k",
+    name: "Airbus A350-1000",
+    icao: "A35K",
+    maker: "Airbus",
+    category: "wide",
+    rarity: "legendary",
+    status: "upcoming",
+    engines: "2발 (Rolls-Royce Trent XWB-97)",
+    length: "73.8m",
+    wingspan: "64.8m",
+    height: "17.1m",
+    range: "16,100km",
+    cruise: "Mach 0.85",
+    seats: "도입 예정 (대한항공)",
+    airlines: ["대한항공(도입 예정)"],
+    sil: "a35k",
+    tips: [
+      "A350-900보다 동체가 약 7m 길어지고, 메인 랜딩기어가 6륜(3축×2)으로 늘어남",
+      "A350 특유의 검은 조종실 마스크와 곡선 윙렛은 그대로",
+      "동체 후반부에 -1000 전용 도어가 한 쌍 더 있어 900보다 창문 줄이 길다"
+    ],
+    summary: "A350 패밀리의 최대형. 대한항공이 도입을 예정하고 있어 국내에서는 아직 정기 운항하지 않아요."
+  },
+  {
+    id: "b748",
+    name: "Boeing 747-8i",
+    icao: "B748",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "legendary",
+    status: "passenger",
+    engines: "4발 (GEnx-2B67)",
+    length: "76.3m",
+    wingspan: "68.4m",
+    height: "19.4m",
+    range: "14,320km",
+    cruise: "Mach 0.855",
+    seats: "368석 (대한항공 기준)",
+    airlines: ["대한항공"],
+    sil: "b748",
+    tips: [
+      "앞쪽에만 길게 뻗은 2층 혹(Hump) — A380은 꼬리까지 2층",
+      "엔진 뒤쪽 톱니 모양 쉐브론(Chevron)과 4발 엔진 조합",
+      "날개 끝이 윙렛 없이 뒤로 날렵하게 꺾인 레이크드 윙팁"
+    ],
+    summary: "하늘의 여왕 마지막 여객형. 대한항공이 4대를 운항하는 전 세계적으로도 희귀한 기종이에요."
+  },
+  {
+    id: "b74f",
+    name: "Boeing 747-400F / 747-8F",
+    icao: "B744 / B748",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "rare",
+    status: "cargo",
+    engines: "4발 (PW4056 / GEnx-2B67)",
+    length: "70.7m (400F) / 76.3m (8F)",
+    wingspan: "64.4m (400F) / 68.4m (8F)",
+    height: "19.4m",
+    range: "8,230km (400F) / 8,130km (8F) · 최대 적재 시",
+    cruise: "Mach 0.85 / Mach 0.855",
+    seats: "최대 화물 약 113t (400F) / 약 134t (8F)",
+    airlines: ["대한항공 화물", "에어제타(구 에어인천)"],
+    sil: "b74f",
+    tips: [
+      "여객형과 달리 동체 옆 창문이 거의 없고, 기수 위로 열리는 화물 도어 라인이 있음",
+      "747-400F는 날개 끝 윙렛이 있고, 747-8F는 윙렛 없이 뒤로 꺾인 레이크드 윙팁",
+      "엔진 4발 뒤쪽의 톱니(쉐브론) 노즐은 747-8F의 특징 — 400F는 매끈한 노즐"
+    ],
+    summary: "대한항공 화물과 에어제타(구 아시아나 화물)가 운항하는 4발 점보 화물기예요."
+  },
+  {
+    id: "b77w",
+    name: "Boeing 777-300ER",
+    icao: "B77W",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "rare",
+    status: "passenger",
+    engines: "2발 (GE90-115B)",
+    length: "73.9m",
+    wingspan: "64.8m",
+    height: "18.5m",
+    range: "13,649km",
+    cruise: "Mach 0.84",
+    seats: "277~291석 (대한항공) / 294~368석 (트리니티항공)",
+    airlines: ["대한항공(아시아나 통합)", "트리니티항공"],
+    sil: "b77w",
+    tips: [
+      "B737 동체만 한 엄청나게 큰 쌍발 엔진(GE90)",
+      "동체 꼬리 끝이 일자로 잘린 납작한 칼날(스크루드라이버) 모양",
+      "메인 랜딩기어 바퀴가 한쪽에 6개씩(3축×2)"
+    ],
+    summary: "전 세계 장거리 노선의 대표 베스트셀러 광동체. 대한항공과 트리니티항공이 운항해요."
+  },
+  {
+    id: "b772",
+    name: "Boeing 777-200ER",
+    icao: "B772",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "popular",
+    status: "passenger",
+    engines: "2발 (PW4090 / GE90-94B / Trent 895)",
+    length: "63.7m",
+    wingspan: "60.9m",
+    height: "18.5m",
+    range: "13,080km",
+    cruise: "Mach 0.84",
+    seats: "393석 (진에어 기준)",
+    airlines: ["진에어", "대한항공(아시아나 통합)"],
+    sil: "b772",
+    tips: [
+      "777-300ER보다 동체가 약 10m 짧고 꼬리 끝은 똑같이 납작한 칼날 모양",
+      "엔진 크기는 300ER(GE90-115B)보다 한 체급 작음",
+      "메인 랜딩기어는 6륜(3축×2) — 300ER과 같은 바퀴 배치"
+    ],
+    summary: "777 패밀리의 장거리 기본형. 진에어가 3대를 운항해 LCC 중 드물게 만나는 광동체예요."
+  },
+  {
+    id: "b789",
+    name: "Boeing 787-9",
+    icao: "B789",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "rare",
+    status: "passenger",
+    engines: "2발 (GEnx-1B / Trent 1000)",
+    length: "62.8m",
+    wingspan: "60.1m",
+    height: "17.0m",
+    range: "14,010km",
+    cruise: "Mach 0.85",
+    seats: "269~278석 (대한항공) / 309~344석 (에어프레미아)",
+    airlines: ["대한항공", "에어프레미아"],
+    sil: "b789",
+    tips: [
+      "엔진 나셀 뒤쪽의 뾰족한 톱니(쉐브론) 무늬",
+      "비행 중 위로 활처럼 크게 휘어 올라가는 매끈한 날개",
+      "조종실 유리창 4장 구성 + 뾰족하고 유선형인 기수"
+    ],
+    summary: "드림라이너. 대한항공과 에어프레미아가 운항하는 탄소복합재 광동체예요."
+  },
+  {
+    id: "b78x",
+    name: "Boeing 787-10",
+    icao: "B78X",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "rare",
+    status: "passenger",
+    engines: "2발 (GEnx-1B64 / Trent 1000 TEN)",
+    length: "68.3m",
+    wingspan: "60.1m",
+    height: "17.0m",
+    range: "11,910km",
+    cruise: "Mach 0.85",
+    seats: "325석 (대한항공 기준)",
+    airlines: ["대한항공"],
+    sil: "b78x",
+    tips: [
+      "787-9보다 동체가 약 5.5m 길어진 스트레치형 — 날개와 엔진은 거의 같음",
+      "엔진 뒤 톱니(쉐브론)와 활처럼 휘는 날개는 787 패밀리 공통",
+      "조종실 창 4장 + 뾰족한 기수"
+    ],
+    summary: "787 패밀리 최대형. 대한항공이 18대를 운항하며 아시아·유럽 노선에 투입해요."
+  },
+  {
+    id: "a333",
+    name: "Airbus A330-300",
+    icao: "A333",
+    maker: "Airbus",
+    category: "wide",
+    rarity: "popular",
+    status: "passenger",
+    engines: "2발 (PW4000 / Trent 700)",
+    length: "63.7m",
+    wingspan: "60.3m",
+    height: "16.8m",
+    range: "11,750km",
+    cruise: "Mach 0.82",
+    seats: "272~298석 (대한항공·아시아나) / 347석 (트리니티항공)",
+    airlines: ["대한항공(아시아나 통합)", "트리니티항공"],
+    sil: "a333",
+    tips: [
+      "날개 끝이 위로 각지게 꺾인 클래식 윙렛(A350보다 각이 직선적)",
+      "메인 랜딩기어가 지상에서 앞쪽으로 살짝 들려 있는 자세",
+      "유럽·호주·동남아 중장거리 주력 기종"
+    ],
+    summary: "대한항공·아시아나·트리니티항공이 함께 운항하는 중장거리 주력 광동체예요."
+  },
+  {
+    id: "a332",
+    name: "Airbus A330-200",
+    icao: "A332",
+    maker: "Airbus",
+    category: "wide",
+    rarity: "popular",
+    status: "passenger",
+    engines: "2발 (PW4000 / CF6-80E1 / Trent 700)",
+    length: "58.8m",
+    wingspan: "60.3m",
+    height: "17.4m",
+    range: "13,450km",
+    cruise: "Mach 0.82",
+    seats: "246~260석 (트리니티항공) / 260~294석 (파라타항공)",
+    airlines: ["트리니티항공", "파라타항공"],
+    sil: "a332",
+    tips: [
+      "A330-300보다 동체가 약 5m 짧고 수직미익이 약간 더 큼",
+      "날개 끝의 클래식 윙렛 + 2발 엔진",
+      "트리니티항공·파라타항공 등 중거리 LCC 노선에서 자주 보임"
+    ],
+    summary: "A330-300을 짧게 줄인 장거리형. 트리니티항공과 파라타항공이 운항해요."
+  },
+  {
+    id: "a21n",
+    name: "Airbus A321neo",
+    icao: "A21N",
+    maker: "Airbus",
+    category: "narrow",
+    rarity: "popular",
+    status: "passenger",
+    engines: "2발 (PW1130G / LEAP-1A)",
+    length: "44.5m",
+    wingspan: "35.8m",
+    height: "11.8m",
+    range: "7,400km",
+    cruise: "Mach 0.78",
+    seats: "182석 (대한항공) / 180~232석 (에어부산 등)",
+    airlines: ["대한항공(아시아나 통합)", "에어부산", "진에어"],
+    sil: "a321neo",
+    tips: [
+      "조종실 옆 검은 마스크(neo 옵션) + 길쭉한 단일 통로 동체",
+      "위로 길게 뻗은 샤클렛 + 기존 A321보다 훨씬 커진 엔진 직경",
+      "날개 밑 출입문 배치(ACF/Cabin Flex)가 좌우 2쌍인 경우가 많음"
+    ],
+    summary: "일본·동남아 단·중거리를 책임지는 차세대 협동체. 대한항공·아시아나·에어부산·진에어가 운항해요."
+  },
+  {
+    id: "a321",
+    name: "Airbus A321-200",
+    icao: "A321",
+    maker: "Airbus",
+    category: "narrow",
+    rarity: "common",
+    status: "passenger",
+    engines: "2발 (CFM56-5B / V2533)",
+    length: "44.5m",
+    wingspan: "34.1m (샤클렛 장착 시 35.8m)",
+    height: "11.8m",
+    range: "5,600km",
+    cruise: "Mach 0.78",
+    seats: "174~195석 (아시아나) / 195~220석 (에어부산·에어서울)",
+    airlines: ["대한항공(아시아나 통합)", "에어부산", "에어서울"],
+    sil: "a321",
+    tips: [
+      "A321neo보다 날개 끝이 작은 삼각형 윙팁 펜스(또는 짧은 샤클렛)",
+      "엔진 뒤쪽 노즐이 톱니 없이 매끈함",
+      "A320보다 동체가 약 7m 길고 비상구 도어가 좌우 2쌍(4개)"
+    ],
+    summary: "국내 LCC 단거리 노선의 일꾼. 에어부산·에어서울·아시아나가 운항해요."
+  },
+  {
+    id: "a320",
+    name: "Airbus A320-200",
+    icao: "A320",
+    maker: "Airbus",
+    category: "narrow",
+    rarity: "common",
+    status: "passenger",
+    engines: "2발 (CFM56-5A/B / V2500)",
+    length: "37.6m",
+    wingspan: "34.1m (샤클렛 장착 시 35.8m)",
+    height: "11.8m",
+    range: "6,100km",
+    cruise: "Mach 0.78",
+    seats: "180석 (에어부산·에어로케이 기준)",
+    airlines: ["에어부산", "에어로케이", "파라타항공"],
+    sil: "a320",
+    tips: [
+      "A321보다 동체가 약 7m 짧고 비상구 도어가 좌우 1쌍",
+      "날개 끝이 작게 위로 꺾인 윙팁 펜스(또는 샤클렛)",
+      "737보다 동체 지름이 조금 더 굵고 기수가 둥글둥글함"
+    ],
+    summary: "에어부산·에어로케이·파라타항공이 운항하는 단거리 기본형 협동체예요."
+  },
+  {
+    id: "b38m",
+    name: "Boeing 737-8 (MAX 8)",
+    icao: "B38M",
+    maker: "Boeing",
+    category: "narrow",
+    rarity: "popular",
+    status: "passenger",
+    engines: "2발 (CFM LEAP-1B)",
+    length: "39.5m",
+    wingspan: "35.9m",
+    height: "12.3m",
+    range: "6,570km",
+    cruise: "Mach 0.79",
+    seats: "158석 (대한항공) / 174~189석 (제주항공·진에어·트리니티항공·이스타항공)",
+    airlines: ["대한항공", "진에어", "제주항공", "트리니티항공", "이스타항공"],
+    sil: "b737max",
+    tips: [
+      "날개 끝이 위·아래 두 갈래(Y자)로 갈라진 AT 윙렛",
+      "엔진 나셀 뒤쪽 톱니(쉐브론) + 살짝 납작한 엔진 하단부",
+      "앞쪽 기수가 에어버스보다 더 뾰족하고 낮게 깔려 있음"
+    ],
+    summary: "국내 대형사·LCC 모두 활발히 운항하는 최신 737 계열이에요."
+  },
+  {
+    id: "b738",
+    name: "Boeing 737-800",
+    icao: "B738",
+    maker: "Boeing",
+    category: "narrow",
+    rarity: "common",
+    status: "passenger",
+    engines: "2발 (CFM56-7B)",
+    length: "39.5m",
+    wingspan: "35.8m (윙렛 포함)",
+    height: "12.5m",
+    range: "5,436km",
+    cruise: "Mach 0.785",
+    seats: "189석 (제주항공·진에어·트리니티항공·이스타항공)",
+    airlines: ["진에어", "제주항공", "트리니티항공", "이스타항공"],
+    sil: "b737",
+    tips: [
+      "737 MAX(-8)와 달리 날개 끝이 위로만 길게 솟은 블렌디드 윙렛",
+      "엔진 나셀 뒤쪽이 매끈하고, 엔진 하단이 살짝 납작함",
+      "전형적인 737의 뾰족하고 낮은 기수 — MAX보다 약간 둥글다"
+    ],
+    summary: "국내 하늘에서 가장 많이 보는 협동체. 제주항공·진에어·트리니티항공·이스타항공이 운항해요."
+  },
+  {
+    id: "bcs3",
+    name: "Airbus A220-300",
+    icao: "BCS3",
+    maker: "Airbus",
+    category: "narrow",
+    rarity: "popular",
+    status: "passenger",
+    engines: "2발 (PW1500G)",
+    length: "38.7m",
+    wingspan: "35.1m",
+    height: "11.5m",
+    range: "6,297km",
+    cruise: "Mach 0.78",
+    seats: "127~140석 (대한항공)",
+    airlines: ["대한항공"],
+    sil: "a220",
+    tips: [
+      "아담한 2-3 배열 동체에 비해 유난히 큰 기어드 터보팬 엔진",
+      "위로 길게 치솟은 단정하고 얇은 윙렛",
+      "창문 크기가 동체 대비 큼직하고 둥글둥글한 코 모양"
+    ],
+    summary: "국내선·단거리 국제선에서 사랑받는 깔끔한 소형 여객기. 대한항공이 10대를 운항해요."
+  },
+  {
+    id: "c172",
+    name: "Cessna 172S Skyhawk",
+    icao: "C172",
+    maker: "Cessna",
+    category: "ga",
+    rarity: "common",
+    status: "trainer",
+    engines: "1발 피스톤 (Lycoming IO-360)",
+    length: "8.3m",
+    wingspan: "11.0m",
+    height: "2.7m",
+    range: "1,185km",
+    cruise: "124 kts (약 230 km/h)",
+    seats: "4석",
+    airlines: ["세한대학교 등 비행교육원", "항공대·비행클럽"],
+    sil: "c172",
+    tips: [
+      "동체 위로 날개가 얹힌 고익기(High-wing) + 날개 버팀대(Strut)",
+      "고정식 3점 랜딩기어(앞바퀴 1 + 뒤바퀴 2)",
+      "G1000 글래스 콕핏: 경고창 STBY BATT(황) / LOW VOLTS(적)"
+    ],
+    summary: "항공운항학도의 시작점! 전 세계에서 가장 많이 만들어진 훈련기예요."
+  },
+  {
+    id: "b77f",
+    name: "Boeing 777F",
+    icao: "B77L",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "rare",
+    status: "cargo",
+    engines: "2발 (GE90-110B1)",
+    length: "63.7m",
+    wingspan: "64.8m",
+    height: "18.6m",
+    range: "9,070km · 최대 적재 시",
+    cruise: "Mach 0.84",
+    seats: "최대 화물 약 103t",
+    airlines: ["대한항공 화물"],
+    sil: "b77f",
+    tips: [
+      "동체 옆 창문이 없고 화물 도어 라인이 있는 777 — 여객형과 가장 쉬운 구별법",
+      "777-300ER보다 짧은 동체에 GE90 대형 엔진 2발",
+      "꼬리 끝이 납작한 칼날(스크루드라이버) 모양"
+    ],
+    summary: "대한항공 화물이 12대 운항하는 장거리 화물기. 여객형과 달리 창문이 없어요."
+  },
+  {
+    id: "b763",
+    name: "Boeing 767-300F",
+    icao: "B763",
+    maker: "Boeing",
+    category: "wide",
+    rarity: "rare",
+    status: "cargo",
+    engines: "2발 (CF6-80C2 / PW4000)",
+    length: "54.9m",
+    wingspan: "47.6m",
+    height: "15.8m",
+    range: "6,025km · 최대 적재 시",
+    cruise: "Mach 0.80",
+    seats: "최대 화물 약 52t",
+    airlines: ["에어제타(구 에어인천)"],
+    sil: "b763",
+    tips: [
+      "A330보다 날개폭이 좁고(47.6m) 동체 지름도 작은 중형 광동체",
+      "2발 엔진 + 창문 없는 화물 동체, 화물 도어 라인",
+      "날개 뿌리와 동체가 매끄럽게 이어지는 767 특유의 실루엣"
+    ],
+    summary: "구 아시아나 화물 기재를 넘겨받은 에어제타가 운항하는 화물기예요."
+  }
+];
+
+/* 공개 배포용: 기본 시드 기록 없음 — 기록은 사용자가 앱에서 직접 입력해 localStorage에만 저장 */
+const DEFAULT_LOG = {};
+
+const SIL_ALIAS = { a321n: "a321neo", b738m: "b737max" };
+const SIL_TYPES = ["a380", "a350", "a35k", "b748", "b74f", "b77w", "b772", "b77f", "b789", "b78x", "a333", "a332", "a321neo", "a321", "a320", "b737max", "b737", "a220", "c172", "b763", "a321n", "b738m"];
+
+function mapSil(value) {
+  const v = String(value || "");
+  if (SIL_ALIAS[v]) return SIL_ALIAS[v];
+  return SIL_TYPES.indexOf(v) >= 0 ? v : null;
+}
+
+function defaultSilForCategory(category) {
+  if (category === "ga") return "c172";
+  if (category === "narrow") return "a321neo";
+  return "a350";
+}
+
+/* ================= 저장소 (airdex_v1: 키 유지) ================= */
+
+const LS_PREFIX = "airdex_v1:";
+function K(part) { return LS_PREFIX + part; }
+
+function lsGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(key, String(value)); } catch (e) {}
+}
+function lsRemove(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
+function lsRemovePrefix(prefix) {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(prefix) === 0) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
+function readJson(key, fallback) {
+  try {
+    const raw = lsGet(key);
+    if (raw === null || raw === undefined) return fallback;
+    return JSON.parse(raw);
+  } catch (e) { return fallback; }
+}
+function writeJson(key, value) {
+  lsSet(key, JSON.stringify(value));
+}
+
+/* 로그북 구분 · 좌석 클래스 라벨 */
+const KIND_LABELS = { spotted: "목격", flown: "탑승", photo: "촬영" };
+const CABIN_LABELS = { economy: "이코노미", premium: "프리미엄", business: "비즈니스", first: "퍼스트", cockpit: "조종석·훈련" };
+const MAX_TAILS_SAFE = 100000;
+
+function tailStr(v) {
+  return (v === undefined || v === null) ? "" : String(v).trim();
+}
+
+/**
+ * 로그북 레코드 정규화.
+ *  · 항공 로그북 확장 필드(게이트·활주로·시각·좌석·메모 등)를 빈 문자열 기본값으로 유지한다.
+ *  · 옛 버전(mini 앱 · 데스크톱 앱) 기록에 route 만 있으면 route 에서 편명·공항 코드만 파생한다(없는 값은 지어내지 않음).
+ *  · 필수값은 등록부호 또는 편명 하나.
+ */
+function normalizeTails(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.forEach((t, i) => {
+    if (!t || typeof t !== "object") return;
+    const reg = tailStr(t.reg).toUpperCase();
+    const date = tailStr(t.date);
+    const routeStr = tailStr(t.route);
+    let flightNo = tailStr(t.flightNo).toUpperCase();
+    let depAirport = tailStr(t.depAirport).toUpperCase();
+    let arrAirport = tailStr(t.arrAirport).toUpperCase();
+    if (!flightNo || !depAirport || !arrAirport) {
+      const info = parseRouteInfo(routeStr);
+      if (!flightNo) flightNo = info.flightNo;
+      if (!depAirport) depAirport = info.depAirport;
+      if (!arrAirport) arrAirport = info.arrAirport;
+    }
+    if (!reg && !flightNo) return;
+    const kindRaw = tailStr(t.kind);
+    const kind = (kindRaw === "spotted" || kindRaw === "flown" || kindRaw === "photo") ? kindRaw : "";
+    const cabinRaw = tailStr(t.cabin);
+    const cabin = CABIN_LABELS[cabinRaw] ? cabinRaw : "";
+    let routeOut = routeStr;
+    if (!routeOut) {
+      const airportPart = (depAirport && arrAirport) ? (depAirport + "→" + arrAirport) : (depAirport || (arrAirport ? "→" + arrAirport : ""));
+      routeOut = [flightNo, airportPart].filter(Boolean).join(" ");
+    }
+    const slug = (reg || flightNo || "log").toLowerCase().replace(/[^a-z0-9]/g, "");
+    out.push({
+      id: tailStr(t.id) || ("tail_" + i + "_" + slug),
+      reg: reg,
+      kind: kind,
+      date: date,
+      airline: tailStr(t.airline),
+      flightNo: flightNo,
+      callsign: tailStr(t.callsign).toUpperCase(),
+      depAirport: depAirport,
+      arrAirport: arrAirport,
+      depGate: tailStr(t.depGate),
+      arrGate: tailStr(t.arrGate),
+      depRwy: tailStr(t.depRwy).toUpperCase(),
+      arrRwy: tailStr(t.arrRwy).toUpperCase(),
+      depTime: tailStr(t.depTime),
+      arrTime: tailStr(t.arrTime),
+      blockTime: tailStr(t.blockTime),
+      cruiseAlt: tailStr(t.cruiseAlt).toUpperCase(),
+      seat: tailStr(t.seat).toUpperCase(),
+      cabin: cabin,
+      spotLocation: tailStr(t.spotLocation),
+      gear: tailStr(t.gear),
+      weather: tailStr(t.weather),
+      route: routeOut,
+      note: tailStr(t.note),
+      createdAt: tailStr(t.createdAt) || (date ? date + "T12:00:00.000Z" : "1970-01-01T00:00:00.000Z")
+    });
+  });
+  return out;
+}
+
+function normalizeCustom(raw, idx) {
+  if (!raw || typeof raw !== "object") return null;
+  const name = String(raw.name === undefined || raw.name === null ? "" : raw.name).trim();
+  const icao = String(raw.icao === undefined || raw.icao === null ? "" : raw.icao).trim().toUpperCase();
+  if (!name || !icao) return null;
+  const category = (raw.category === "narrow" || raw.category === "ga") ? raw.category : "wide";
+  const status = (raw.status === "cargo" || raw.status === "upcoming" || raw.status === "trainer")
+    ? raw.status
+    : (category === "ga" ? "trainer" : "passenger");
+  const sil = mapSil(raw.sil) || defaultSilForCategory(category);
+  const airlines = Array.isArray(raw.airlines)
+    ? raw.airlines.filter(a => typeof a === "string" && a.trim().length > 0).map(a => a.trim())
+    : [];
+  const tips = Array.isArray(raw.tips)
+    ? raw.tips.filter(a => typeof a === "string" && a.trim().length > 0).map(a => a.trim())
+    : [];
+  function str(v, fb) {
+    const s = (v === undefined || v === null) ? "" : String(v).trim();
+    return s || fb;
+  }
+  return {
+    id: str(raw.id, "custom_" + idx),
+    name: name,
+    icao: icao,
+    maker: str(raw.maker, "직접 입력"),
+    category: category,
+    rarity: "common",
+    status: status,
+    engines: str(raw.engines, "-"),
+    length: str(raw.length, "-"),
+    wingspan: str(raw.wingspan, "-"),
+    height: str(raw.height, "-"),
+    range: str(raw.range, "-"),
+    cruise: str(raw.cruise, "-"),
+    seats: str(raw.seats, "-"),
+    airlines: airlines,
+    sil: sil,
+    tips: tips,
+    summary: str(raw.summary, "직접 추가한 기종이에요."),
+    isCustom: true
+  };
+}
+
+function getCustomAircraft() {
+  const raw = readJson(K("custom_list"), []);
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const ids = {};
+  BASE_AIRCRAFT.forEach(a => { ids[a.id] = true; });
+  raw.forEach((item, idx) => {
+    const c = normalizeCustom(item, idx);
+    if (!c || ids[c.id]) return;
+    ids[c.id] = true;
+    out.push(c);
+  });
+  return out;
+}
+
+function getAllAircraft() {
+  return BASE_AIRCRAFT.concat(getCustomAircraft());
+}
+
+function getFlag(plane, kind) {
+  const raw = lsGet(K("flag:" + plane.id + ":" + kind));
+  if (raw !== null) return raw === "1";
+  const d = DEFAULT_LOG[plane.id];
+  if (!d) return false;
+  if (kind === "flown") return !!d.flown;
+  return !!(d.spotted || d.flown);
+}
+
+function setFlag(plane, kind, val) {
+  lsSet(K("flag:" + plane.id + ":" + kind), val ? "1" : "0");
+}
+
+function getTails(plane) {
+  const raw = readJson(K("tails:" + plane.id), null);
+  if (raw === null || raw === undefined) {
+    const d = DEFAULT_LOG[plane.id];
+    return d && d.tails ? normalizeTails(d.tails) : [];
+  }
+  return normalizeTails(raw);
+}
+
+function setTails(plane, tails) {
+  writeJson(K("tails:" + plane.id), normalizeTails(tails));
+}
+
+/* 즐겨찾기 · 빠른 메모 · 퀴즈 기록 — 항목별 키 분리 */
+function getFav(plane) { return lsGet(K("fav:" + plane.id)) === "1"; }
+function setFav(plane, val) { lsSet(K("fav:" + plane.id), val ? "1" : "0"); }
+function getNote(plane) { return lsGet(K("note:" + plane.id)) || ""; }
+function setNote(plane, text) {
+  const t = String(text || "").trim();
+  if (t) lsSet(K("note:" + plane.id), t); else lsRemove(K("note:" + plane.id));
+}
+function getQuizStreak() {
+  const n = parseInt(lsGet(K("quiz_streak")), 10);
+  return isFinite(n) && n > 0 ? n : 0;
+}
+function getQuizHigh() {
+  const n = parseInt(lsGet(K("quiz_high")), 10);
+  return isFinite(n) && n > 0 ? n : 0;
+}
+
+/* ================= 실루엣 SVG (20종) ================= */
+
+function svgSilhouette(type) {
+  const t = SIL_ALIAS[type] || type;
+  const base = (body) => '<svg viewBox="0 0 260 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>';
+  switch (t) {
+    case "a380":
+      return base(
+        '<path d="M18 46 Q20 26 52 24 L196 24 L232 2 L242 2 L226 30 L248 34 L244 40 L218 44 Q202 56 172 56 L50 56 Q20 56 18 46Z" fill="var(--sil)"/>' +
+        '<path d="M104 42 L156 54 L166 54 L132 42Z" fill="var(--sil-sub)"/>' +
+        '<rect x="38" y="31" width="128" height="3.2" rx="1.6" fill="var(--surface-alt)" opacity="0.85"/>' +
+        '<rect x="34" y="40" width="140" height="3.2" rx="1.6" fill="var(--surface-alt)" opacity="0.85"/>' +
+        '<ellipse cx="96" cy="59" rx="11" ry="5" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="128" cy="59" rx="11" ry="5" fill="var(--sil-sub)"/>' +
+        '<path d="M226 30 L248 34" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>'
+      );
+    case "a350":
+      return base(
+        '<path d="M18 47 Q28 36 58 36 L202 36 L234 8 L244 8 L224 38 L248 41 L245 46 L216 48 Q194 52 174 52 L50 52 Q24 52 18 47Z" fill="var(--sil)"/>' +
+        '<path d="M26 42 Q34 39 40 40 L38 44 Q32 44 26 42Z" fill="var(--ink)"/>' +
+        '<path d="M106 46 L160 56 L168 54 L134 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="110" cy="56" rx="12" ry="5.5" fill="var(--sil-sub)"/>' +
+        '<path d="M158 55 Q169 50 175 40" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="64" y="41" width="112" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "a35k":
+      return base(
+        '<path d="M12 47 Q22 35 54 35 L204 35 L238 6 L248 6 L226 37 L252 41 L249 46 L218 49 Q194 53 174 53 L48 53 Q18 53 12 47Z" fill="var(--sil)"/>' +
+        '<path d="M20 42 Q28 39 34 40 L32 44 Q26 44 20 42Z" fill="var(--ink)"/>' +
+        '<path d="M102 46 L160 56 L168 54 L132 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="108" cy="56" rx="12" ry="5.5" fill="var(--sil-sub)"/>' +
+        '<path d="M160 55 Q171 50 177 40" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="60" y="41" width="116" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "b748":
+      return base(
+        '<path d="M16 48 Q24 34 44 30 Q62 24 88 26 Q104 28 118 35 L202 35 L234 6 L245 6 L225 36 L248 40 L244 45 L212 49 Q190 52 172 52 L48 52 Q20 52 16 48Z" fill="var(--sil)"/>' +
+        '<rect x="40" y="32" width="54" height="3" rx="1.5" fill="var(--surface-alt)" opacity="0.85"/>' +
+        '<rect x="122" y="40" width="86" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>' +
+        '<ellipse cx="100" cy="56" rx="10" ry="4.8" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="132" cy="56" rx="10" ry="4.8" fill="var(--sil-sub)"/>' +
+        '<path d="M142 54 Q151 50 158 39" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>'
+      );
+    case "b74f":
+      return base(
+        '<path d="M16 48 Q24 34 44 30 Q62 24 88 26 Q104 28 118 35 L202 35 L234 6 L245 6 L225 36 L248 40 L244 45 L212 49 Q190 52 172 52 L48 52 Q20 52 16 48Z" fill="var(--sil)"/>' +
+        '<rect x="40" y="31" width="36" height="2.8" rx="1.4" fill="var(--surface-alt)" opacity="0.85"/>' +
+        '<rect x="46" y="38" width="48" height="10" rx="2" stroke="var(--accent)" stroke-width="1.5" fill="none" opacity="0.9"/>' +
+        '<ellipse cx="100" cy="56" rx="10" ry="4.8" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="132" cy="56" rx="10" ry="4.8" fill="var(--sil-sub)"/>' +
+        '<path d="M137 56 L141 60" stroke="var(--surface-alt)" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M143 56 L147 60" stroke="var(--surface-alt)" stroke-width="1.6" stroke-linecap="round"/>'
+      );
+    case "b77w":
+      return base(
+        '<path d="M20 47 Q30 36 58 36 L202 36 L234 8 L244 8 L225 38 L248 41 L245 46 L216 49 L54 52 Q26 52 20 47Z" fill="var(--sil)"/>' +
+        '<path d="M108 46 L160 55 L166 53 L134 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="112" cy="56" rx="14" ry="6.5" fill="var(--sil-sub)"/>' +
+        '<rect x="62" y="41" width="116" height="2.8" rx="1.4" fill="var(--surface-alt)" opacity="0.8"/>' +
+        '<path d="M158 56 Q168 52 176 42" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>'
+      );
+    case "b772":
+      return base(
+        '<path d="M30 47 Q40 37 64 37 L198 37 L230 11 L239 11 L222 39 L245 42 L242 46 L212 49 L60 52 Q34 52 30 47Z" fill="var(--sil)"/>' +
+        '<path d="M106 46 L156 55 L162 53 L132 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="110" cy="56" rx="12" ry="5.6" fill="var(--sil-sub)"/>' +
+        '<rect x="64" y="42" width="110" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "b77f":
+      return base(
+        '<path d="M24 47 Q34 37 60 37 L200 37 L232 9 L242 9 L224 38 L247 41 L244 46 L214 49 L56 52 Q30 52 24 47Z" fill="var(--sil)"/>' +
+        '<rect x="52" y="39" width="56" height="11" rx="2" stroke="var(--accent)" stroke-width="1.5" fill="none" opacity="0.9"/>' +
+        '<path d="M108 46 L158 55 L164 53 L132 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="112" cy="56" rx="13" ry="6" fill="var(--sil-sub)"/>'
+      );
+    case "b789":
+      return base(
+        '<path d="M20 47 Q32 37 60 37 L200 37 L232 10 L242 10 L224 38 L246 41 L244 46 L216 48 Q192 52 170 52 L54 52 Q26 52 20 47Z" fill="var(--sil)"/>' +
+        '<path d="M108 46 L166 52 L170 49 L136 44Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="110" cy="56" rx="12" ry="5.5" fill="var(--sil-sub)"/>' +
+        '<path d="M119 52 L123 56 L119 60" stroke="var(--surface-alt)" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<rect x="62" y="41" width="112" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "b78x":
+      return base(
+        '<path d="M14 47 Q26 36 56 36 L204 36 L236 8 L246 8 L228 37 L250 41 L248 46 L218 48 Q194 52 172 52 L50 52 Q20 52 14 47Z" fill="var(--sil)"/>' +
+        '<path d="M104 46 L164 52 L168 49 L134 44Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="108" cy="56" rx="12" ry="5.5" fill="var(--sil-sub)"/>' +
+        '<path d="M117 52 L121 56 L117 60" stroke="var(--surface-alt)" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<rect x="56" y="41" width="120" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "a333":
+      return base(
+        '<path d="M22 47 Q32 37 58 37 L198 37 L230 10 L240 10 L222 38 L246 41 L243 46 L214 49 L56 52 Q30 52 22 47Z" fill="var(--sil)"/>' +
+        '<path d="M106 46 L158 55 L164 53 L132 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="110" cy="56" rx="11" ry="5.2" fill="var(--sil-sub)"/>' +
+        '<path d="M222 38 L236 22" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<rect x="60" y="41" width="110" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "a332":
+      return base(
+        '<path d="M30 47 Q40 38 66 38 L196 38 L228 12 L238 12 L220 39 L244 42 L241 46 L210 49 L62 52 Q38 52 30 47Z" fill="var(--sil)"/>' +
+        '<path d="M104 46 L154 55 L160 53 L130 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="108" cy="56" rx="11" ry="5.2" fill="var(--sil-sub)"/>' +
+        '<path d="M220 39 L234 23" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<rect x="66" y="42" width="104" height="2.6" rx="1.3" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "a321neo":
+      return base(
+        '<path d="M28 47 Q38 38 64 38 L198 38 L228 14 L237 14 L220 39 L244 42 L241 46 L210 49 L62 49 Q34 49 28 47Z" fill="var(--sil)"/>' +
+        '<path d="M108 45 L156 54 L162 52 L134 44Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="112" cy="54" rx="11" ry="5.4" fill="var(--sil-sub)"/>' +
+        '<path d="M158 53 L164 42" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<path d="M36 41 Q42 38 48 39 L46 43 Q40 43 36 41Z" fill="var(--ink)"/>' +
+        '<rect x="56" y="41" width="122" height="2.4" rx="1.2" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "a321":
+      return base(
+        '<path d="M28 47 Q38 38 64 38 L198 38 L228 14 L237 14 L220 39 L244 42 L241 46 L210 49 L62 49 Q34 49 28 47Z" fill="var(--sil)"/>' +
+        '<path d="M108 45 L156 54 L162 52 L134 44Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="112" cy="54" rx="10" ry="5" fill="var(--sil-sub)"/>' +
+        '<line x1="162" y1="39" x2="158" y2="49" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<rect x="56" y="41" width="122" height="2.4" rx="1.2" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "a320":
+      return base(
+        '<path d="M36 47 Q46 38 70 38 L196 38 L226 15 L235 15 L218 40 L242 43 L239 47 L208 49 L68 49 Q42 49 36 47Z" fill="var(--sil)"/>' +
+        '<path d="M110 45 L154 54 L160 52 L134 44Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="114" cy="54" rx="10" ry="5" fill="var(--sil-sub)"/>' +
+        '<line x1="160" y1="40" x2="156" y2="49" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<rect x="64" y="41" width="114" height="2.4" rx="1.2" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "b737max":
+      return base(
+        '<path d="M30 48 Q40 39 66 39 L198 39 L226 16 L235 16 L219 40 L243 43 L240 47 L208 50 L64 50 Q36 50 30 48Z" fill="var(--sil)"/>' +
+        '<path d="M106 46 L152 55 L158 53 L132 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="110" cy="55" rx="11" ry="5.8" fill="var(--sil-sub)"/>' +
+        '<path d="M158 53 L164 42" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M160 54 L166 62" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M123 51 L127 56 L123 61" stroke="var(--surface-alt)" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<rect x="58" y="42" width="118" height="2.4" rx="1.2" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "b737":
+      return base(
+        '<path d="M34 48 Q44 39 70 39 L198 39 L228 15 L236 15 L220 40 L244 43 L241 47 L208 50 L68 50 Q40 50 34 48Z" fill="var(--sil)"/>' +
+        '<path d="M108 46 L154 55 L160 53 L132 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="112" cy="55" rx="10" ry="5.4" fill="var(--sil-sub)"/>' +
+        '<path d="M158 53 L165 41" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<rect x="62" y="42" width="116" height="2.4" rx="1.2" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "a220":
+      return base(
+        '<path d="M32 47 Q42 37 66 37 L196 37 L226 13 L235 13 L218 38 L240 41 L237 46 L206 49 L64 50 Q38 50 32 47Z" fill="var(--sil)"/>' +
+        '<path d="M104 45 L152 54 L158 52 L130 44Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="108" cy="54" rx="12" ry="6" fill="var(--sil-sub)"/>' +
+        '<path d="M156 53 L164 39" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="42" cy="43" r="2.8" fill="var(--ink)"/>' +
+        '<rect x="58" y="41" width="112" height="2.2" rx="1.1" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "c172":
+      return base(
+        '<path d="M40 44 L88 30 L166 30 L216 39 L224 18 L234 18 L232 45 L240 48 L216 50 L150 54 L62 54 L40 50Z" fill="var(--sil)"/>' +
+        '<rect x="74" y="25" width="90" height="5" rx="2.5" fill="var(--accent)"/>' +
+        '<line x1="108" y1="30" x2="96" y2="52" stroke="var(--sil-sub)" stroke-width="2.5"/>' +
+        '<line x1="36" y1="34" x2="36" y2="60" stroke="var(--sil-sub)" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="62" cy="61" r="4.5" fill="var(--ink)"/>' +
+        '<circle cx="116" cy="61" r="4.5" fill="var(--ink)"/>' +
+        '<path d="M48 45 L62 39 L70 39 L68 45Z" fill="var(--surface-alt)" opacity="0.8"/>'
+      );
+    case "b763":
+      return base(
+        '<path d="M26 47 Q36 37 62 37 L198 37 L228 11 L238 11 L221 38 L244 41 L241 46 L212 49 L58 52 Q32 52 26 47Z" fill="var(--sil)"/>' +
+        '<rect x="50" y="39" width="50" height="10" rx="2" stroke="var(--accent)" stroke-width="1.5" fill="none" opacity="0.9"/>' +
+        '<path d="M104 46 L154 55 L160 53 L130 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="110" cy="56" rx="10.5" ry="5" fill="var(--sil-sub)"/>'
+      );
+    default:
+      return base(
+        '<path d="M18 47 Q28 36 58 36 L202 36 L232 9 L242 9 L224 37 L247 41 L244 46 L216 49 L52 52 Q24 52 18 47Z" fill="var(--sil)"/>' +
+        '<path d="M106 46 L160 55 L166 53 L134 45Z" fill="var(--sil-sub)"/>' +
+        '<ellipse cx="110" cy="56" rx="12" ry="5.5" fill="var(--sil-sub)"/>'
+      );
+  }
+}
+
+/* ================= 공통 유틸 ================= */
+
+function escapeHtml(s) {
+  return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (m) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[m];
+  });
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { el.classList.remove("show"); }, 1900);
+}
+
+function normalizeAirlineName(name) {
+  return String(name || "").replace(/\(.*?\)/g, "").trim();
+}
+
+function getMakerColor(maker) {
+  const m = String(maker || "").toLowerCase();
+  if (m.indexOf("airbus") >= 0) return "var(--airbus)";
+  if (m.indexOf("boeing") >= 0) return "var(--boeing)";
+  if (m.indexOf("cessna") >= 0) return "var(--cessna)";
+  return "var(--other)";
+}
+
+/* ================= 전역 상태 ================= */
+
+const FILTERS = [
+  { key: "all", label: "전체" },
+  { key: "wide", label: "광동체" },
+  { key: "narrow", label: "협동체" },
+  { key: "cargo", label: "화물기" },
+  { key: "ga", label: "훈련기" },
+  { key: "rare", label: "전설·희귀" },
+  { key: "flown", label: "탑승" },
+  { key: "spotted", label: "목격" },
+  { key: "unseen", label: "미수집" },
+  { key: "fav", label: "즐겨찾기" }
+];
+
+const SORT_LABELS = { default: "기본", name: "이름순", range: "항속거리순", rarity: "희귀도순", recent: "최신기록순" };
+
+let activeFilter = "all";
+let searchQuery = "";
+let sortMode = "default";
+let openPlaneId = null;
+let addCategory = "wide";
+let activeTab = "dex";
+let compareA = "a388";
+let compareB = "a359";
+let quizMode = "mix";
+let quiz = null;
+let quizSelected = null;
+
+const settingsState = {
+  importText: "",
+  importError: "",
+  importPending: null,
+  resetConfirm: false
+};
+
+/* ================= 통계 계산 ================= */
+
+function computeStats() {
+  const all = getAllAircraft();
+  let spotted = 0, flown = 0, tails = 0;
+  const rarityMap = {};
+  RARITY_ORDER.forEach(function (r) { rarityMap[r] = { rarity: r, total: 0, spotted: 0, flown: 0 }; });
+  const makerMap = {};
+  const makerOrder = [];
+  const airlineMap = {};
+  const airlineOrder = [];
+  const tailList = [];
+
+  function bump(map, order, key, isS, isF) {
+    let cur = map[key];
+    if (!cur) {
+      cur = { key: key, total: 0, spotted: 0, flown: 0 };
+      map[key] = cur;
+      order.push(key);
+    }
+    cur.total += 1;
+    if (isS) cur.spotted += 1;
+    if (isF) cur.flown += 1;
+  }
+
+  all.forEach(function (ac) {
+    const f = getFlag(ac, "flown");
+    const s = getFlag(ac, "spotted") || f;
+    if (s) spotted += 1;
+    if (f) flown += 1;
+
+    const rb = rarityMap[ac.rarity] || rarityMap.common;
+    rb.total += 1;
+    if (s) rb.spotted += 1;
+    if (f) rb.flown += 1;
+
+    const makerName = String(ac.maker || "").trim() || "기타";
+    bump(makerMap, makerOrder, makerName, s, f);
+
+    const seenAirlines = {};
+    (ac.airlines || []).forEach(function (rawName) {
+      const key = normalizeAirlineName(rawName);
+      if (!key || seenAirlines[key]) return;
+      seenAirlines[key] = true;
+      bump(airlineMap, airlineOrder, key, s, f);
+    });
+
+    const acTails = getTails(ac);
+    tails += acTails.length;
+    acTails.forEach(function (t) {
+      tailList.push({ aircraftId: ac.id, aircraftName: ac.name, aircraftIcao: ac.icao, tail: t });
+    });
+  });
+
+  const total = all.length;
+  const pct = total > 0 ? Math.round((spotted / total) * 100) : 0;
+
+  tailList.sort(function (a, b) {
+    const da = a.tail.date || String(a.tail.createdAt || "").slice(0, 10);
+    const db = b.tail.date || String(b.tail.createdAt || "").slice(0, 10);
+    if (da !== db) return db.localeCompare(da);
+    return String(b.tail.createdAt || "").localeCompare(String(a.tail.createdAt || ""));
+  });
+
+  const byMaker = makerOrder.map(function (k) { return makerMap[k]; })
+    .sort(function (a, b) { return b.total - a.total || a.key.localeCompare(b.key); });
+  const byAirline = airlineOrder.map(function (k) { return airlineMap[k]; })
+    .sort(function (a, b) { return b.total - a.total || a.key.localeCompare(b.key); });
+
+  return {
+    total: total,
+    spotted: spotted,
+    flown: flown,
+    tails: tails,
+    pct: pct,
+    byRarity: RARITY_ORDER.map(function (r) { return rarityMap[r]; }),
+    byMaker: byMaker,
+    byAirline: byAirline,
+    recentTails: tailList
+  };
+}
+
+/* ================= 공항 데이터베이스 · 노선 거리 계산 ================= */
+
+const AIRPORTS = {
+  ICN: { name: "인천", lat: 37.4602, lon: 126.4407 },
+  GMP: { name: "김포", lat: 37.5583, lon: 126.7906 },
+  CJU: { name: "제주", lat: 33.5113, lon: 126.4930 },
+  PUS: { name: "부산 김해", lat: 35.1795, lon: 128.9382 },
+  TAE: { name: "대구", lat: 35.8941, lon: 128.6589 },
+  KWJ: { name: "광주", lat: 35.1264, lon: 126.8089 },
+  RSU: { name: "여수", lat: 34.8423, lon: 127.6164 },
+  CJJ: { name: "청주", lat: 36.7166, lon: 127.4991 },
+  HIN: { name: "사천", lat: 35.0885, lon: 128.0705 },
+  NRT: { name: "도쿄 나리타", lat: 35.7720, lon: 140.3929 },
+  HND: { name: "도쿄 하네다", lat: 35.5494, lon: 139.7798 },
+  KIX: { name: "오사카 간사이", lat: 34.4273, lon: 135.2440 },
+  ITM: { name: "오사카 이타미", lat: 34.7855, lon: 135.4382 },
+  FUK: { name: "후쿠오카", lat: 33.5859, lon: 130.4506 },
+  CTS: { name: "삿포로 신치토세", lat: 42.7752, lon: 141.6923 },
+  OKA: { name: "오키나와 나하", lat: 26.1958, lon: 127.6459 },
+  NGO: { name: "나고야", lat: 34.8584, lon: 136.8054 },
+  PVG: { name: "상하이 푸둥", lat: 31.1443, lon: 121.8083 },
+  SHA: { name: "상하이 훙차오", lat: 31.1979, lon: 121.3363 },
+  PEK: { name: "베이징 서우두", lat: 40.0799, lon: 116.6031 },
+  PKX: { name: "베이징 다싱", lat: 39.5098, lon: 116.4105 },
+  CAN: { name: "광저우", lat: 23.3924, lon: 113.2988 },
+  SZX: { name: "선전", lat: 22.6393, lon: 113.8107 },
+  TPE: { name: "타이베이 타오위안", lat: 25.0777, lon: 121.2328 },
+  TSA: { name: "타이베이 쑹산", lat: 25.0694, lon: 121.5525 },
+  HKG: { name: "홍콩", lat: 22.3080, lon: 113.9185 },
+  MFM: { name: "마카오", lat: 22.1496, lon: 113.5915 },
+  SIN: { name: "싱가포르 창이", lat: 1.3644, lon: 103.9915 },
+  BKK: { name: "방콕 수완나품", lat: 13.6900, lon: 100.7501 },
+  DMK: { name: "방콕 돈무앙", lat: 13.9126, lon: 100.6068 },
+  MNL: { name: "마닐라", lat: 14.5086, lon: 121.0194 },
+  CEB: { name: "세부", lat: 10.3075, lon: 123.9794 },
+  HAN: { name: "하노이", lat: 21.2212, lon: 105.8072 },
+  SGN: { name: "호치민", lat: 10.8188, lon: 106.6520 },
+  DAD: { name: "다낭", lat: 16.0439, lon: 108.1994 },
+  KUL: { name: "쿠알라룸푸르", lat: 2.7456, lon: 101.7072 },
+  DPS: { name: "발리", lat: -8.7482, lon: 115.1672 },
+  DEL: { name: "델리", lat: 28.5562, lon: 77.1000 },
+  DXB: { name: "두바이", lat: 25.2532, lon: 55.3657 },
+  DOH: { name: "도하", lat: 25.2731, lon: 51.6081 },
+  IST: { name: "이스탄불", lat: 41.2753, lon: 28.7519 },
+  LHR: { name: "런던 히스로", lat: 51.4700, lon: -0.4543 },
+  CDG: { name: "파리 샤를드골", lat: 49.0097, lon: 2.5479 },
+  FRA: { name: "프랑크푸르트", lat: 50.0379, lon: 8.5622 },
+  MUC: { name: "뮌헨", lat: 48.3537, lon: 11.7750 },
+  AMS: { name: "암스테르담", lat: 52.3105, lon: 4.7683 },
+  ZRH: { name: "취리히", lat: 47.4647, lon: 8.5492 },
+  VIE: { name: "빈", lat: 48.1103, lon: 16.5697 },
+  PRG: { name: "프라하", lat: 50.1008, lon: 14.2632 },
+  FCO: { name: "로마", lat: 41.8003, lon: 12.2389 },
+  MAD: { name: "마드리드", lat: 40.4983, lon: -3.5676 },
+  BCN: { name: "바르셀로나", lat: 41.2974, lon: 2.0833 },
+  LAX: { name: "로스앤젤레스", lat: 33.9416, lon: -118.4085 },
+  SFO: { name: "샌프란시스코", lat: 37.6213, lon: -122.3790 },
+  SEA: { name: "시애틀", lat: 47.4502, lon: -122.3088 },
+  JFK: { name: "뉴욕 JFK", lat: 40.6413, lon: -73.7781 },
+  EWR: { name: "뉴욕 뉴어크", lat: 40.6895, lon: -74.1745 },
+  ORD: { name: "시카고", lat: 41.9742, lon: -87.9073 },
+  DFW: { name: "댈러스", lat: 32.8998, lon: -97.0403 },
+  ATL: { name: "애틀랜타", lat: 33.6407, lon: -84.4277 },
+  YVR: { name: "밴쿠버", lat: 49.1967, lon: -123.1815 },
+  YYZ: { name: "토론토", lat: 43.6777, lon: -79.6248 },
+  MEX: { name: "멕시코시티", lat: 19.4363, lon: -99.0721 },
+  GRU: { name: "상파울루", lat: -23.4356, lon: -46.4731 },
+  SYD: { name: "시드니", lat: -33.9399, lon: 151.1753 },
+  MEL: { name: "멜버른", lat: -37.6690, lon: 144.8410 },
+  BNE: { name: "브리즈번", lat: -27.3842, lon: 153.1175 },
+  AKL: { name: "오클랜드", lat: -37.0082, lon: 174.7850 },
+  GUM: { name: "괌", lat: 13.4834, lon: 144.7960 },
+  SPN: { name: "사이판", lat: 15.1190, lon: 145.7290 },
+  TAO: { name: "칭다오", lat: 36.3619, lon: 120.0882 },
+  DLC: { name: "다롄", lat: 38.9657, lon: 121.5386 },
+  SHE: { name: "선양", lat: 41.6398, lon: 123.4835 },
+  HGH: { name: "항저우", lat: 30.2295, lon: 120.4344 },
+  NKG: { name: "난징", lat: 31.7420, lon: 118.8620 },
+  WUH: { name: "우한", lat: 30.7838, lon: 114.2081 },
+  CTU: { name: "청두", lat: 30.5785, lon: 103.9471 },
+  CKG: { name: "충칭", lat: 29.7192, lon: 106.6417 },
+  XIY: { name: "시안", lat: 34.4471, lon: 108.7516 },
+  HAK: { name: "하이커우", lat: 19.9349, lon: 110.4590 },
+  SYX: { name: "싼야", lat: 18.3029, lon: 109.4123 }
+};
+
+function haversineKm(a, b) {
+  const R = 6371;
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLon = (b.lon - a.lon) * rad;
+  const lat1 = a.lat * rad, lat2 = b.lat * rad;
+  const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function parseRouteCodes(route) {
+  const up = String(route || "").toUpperCase();
+  const re = /(?:^|[^A-Z0-9])([A-Z]{3})(?=$|[^A-Z0-9])/g;
+  const out = [];
+  let m;
+  while ((m = re.exec(up))) {
+    const code = m[1];
+    if (!AIRPORTS[code]) continue;
+    if (out.length && out[out.length - 1] === code) continue;
+    out.push(code);
+  }
+  return out;
+}
+
+/** route 문자열(예: "KE001 ICN→NRT")에서 편명과 공항 코드만 파생한다. */
+function parseRouteInfo(route) {
+  const up = String(route || "").toUpperCase();
+  const codes = parseRouteCodes(up);
+  let flightNo = "";
+  const fm = up.match(/(?:^|[^A-Z0-9])([A-Z]{2}\d{1,4})(?=$|[^A-Z0-9])/);
+  if (fm) flightNo = fm[1];
+  return {
+    flightNo: flightNo,
+    depAirport: codes.length >= 1 ? codes[0] : "",
+    arrAirport: codes.length >= 2 ? codes[codes.length - 1] : ""
+  };
+}
+
+/** 로그북 레코드에서 노선 공항 코드 목록을 얻는다(dep/arr 우선, 없으면 route 파싱). */
+function routeCodesOf(tail) {
+  const dep = String(tail.depAirport || "").toUpperCase();
+  const arr = String(tail.arrAirport || "").toUpperCase();
+  if (AIRPORTS[dep] && AIRPORTS[arr] && dep !== arr) return [dep, arr];
+  if (AIRPORTS[dep] && AIRPORTS[arr] && dep === arr) return [dep];
+  return parseRouteCodes(tail.route);
+}
+
+function computeFlightStats(tailList) {
+  let totalKm = 0;
+  const routes = [];
+  const airportCount = {};
+  (tailList || []).forEach(function (item) {
+    const codes = routeCodesOf(item.tail);
+    if (codes.length < 2) return;
+    let km = 0;
+    for (let i = 0; i < codes.length - 1; i++) {
+      km += haversineKm(AIRPORTS[codes[i]], AIRPORTS[codes[i + 1]]);
+    }
+    totalKm += km;
+    const seen = {};
+    codes.forEach(function (c) {
+      if (seen[c]) return;
+      seen[c] = true;
+      airportCount[c] = (airportCount[c] || 0) + 1;
+    });
+    routes.push({
+      reg: item.tail.reg || item.tail.flightNo || "",
+      codes: codes,
+      km: Math.round(km),
+      aircraftName: item.aircraftName,
+      date: item.tail.date || ""
+    });
+  });
+  const topAirports = Object.keys(airportCount).map(function (code) {
+    return { code: code, name: AIRPORTS[code].name, count: airportCount[code] };
+  }).sort(function (a, b) { return b.count - a.count || a.code.localeCompare(b.code); });
+  routes.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  return { totalKm: Math.round(totalKm), routes: routes, topAirports: topAirports };
+}
+
+/* ================= 정렬 · 숫자 파싱 도우미 ================= */
+
+function parseFirstNumber(str) {
+  const m = String(str === undefined || str === null ? "" : str).match(/\d[\d,]*(?:\.\d+)?/);
+  if (!m) return null;
+  const n = parseFloat(m[0].replace(/,/g, ""));
+  return isFinite(n) ? n : null;
+}
+
+function parseMach(str) {
+  const m = String(str || "").match(/0\.\d+/);
+  return m ? parseFloat(m[0]) : null;
+}
+
+function rarityRank(r) {
+  const i = RARITY_ORDER.indexOf(r || "common");
+  return i < 0 ? 99 : i;
+}
+
+function latestTailDate(tails) {
+  let best = "";
+  (tails || []).forEach(function (t) {
+    const d = t.date || String(t.createdAt || "").slice(0, 10);
+    if (d && d > best) best = d;
+  });
+  return best;
+}
+
+function sortEvaluated(list) {
+  const arr = list.slice();
+  if (sortMode === "name") {
+    arr.sort(function (a, b) { return String(a.p.name).localeCompare(String(b.p.name), "ko"); });
+  } else if (sortMode === "range") {
+    arr.sort(function (a, b) {
+      const ra = parseFirstNumber(a.p.range) || 0;
+      const rb = parseFirstNumber(b.p.range) || 0;
+      return rb - ra || String(a.p.name).localeCompare(String(b.p.name), "ko");
+    });
+  } else if (sortMode === "rarity") {
+    arr.sort(function (a, b) {
+      return rarityRank(a.p.rarity) - rarityRank(b.p.rarity) || String(a.p.name).localeCompare(String(b.p.name), "ko");
+    });
+  } else if (sortMode === "recent") {
+    arr.sort(function (a, b) {
+      const da = latestTailDate(a.tails);
+      const db = latestTailDate(b.tails);
+      if (da === db) return 0;
+      if (!da) return 1;
+      if (!db) return -1;
+      return db.localeCompare(da);
+    });
+  }
+  return arr;
+}
+
+/* ================= 도감 탭 ================= */
+
+function planeStatusPills(p) {
+  let html = '<span class="pill rar-' + escapeHtml(p.rarity || "common") + '">' + escapeHtml(RARITY_LABELS[p.rarity] || "일반") + '</span>';
+  if (p.status === "cargo" || p.status === "upcoming") {
+    html += '<span class="pill plain">' + escapeHtml(STATUS_LABELS[p.status] || "") + '</span>';
+  }
+  if (p.isCustom) html += '<span class="pill custom">커스텀</span>';
+  return html;
+}
+
+function matchesFilter(p, flown, spotted) {
+  switch (activeFilter) {
+    case "wide": return p.category === "wide";
+    case "narrow": return p.category === "narrow";
+    case "ga": return p.category === "ga";
+    case "cargo": return p.status === "cargo";
+    case "rare": return p.rarity === "legendary" || p.rarity === "rare";
+    case "flown": return flown;
+    case "spotted": return spotted;
+    case "unseen": return !spotted;
+    case "fav": return getFav(p);
+    default: return true;
+  }
+}
+
+function starSvg(on) {
+  return '<svg viewBox="0 0 24 24" width="20" height="20" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7L12 3z"/></svg>';
+}
+
+function cardHtml(item) {
+  const p = item.p;
+  const flown = item.flown;
+  const spotted = item.spotted;
+  const tails = item.tails;
+  const fav = getFav(p);
+  const note = item.note;
+  const cls = flown ? "is-flown" : (spotted ? "is-spotted" : "");
+  const statePill = flown
+    ? '<span class="pill flown">탑승함</span>'
+    : (spotted ? '<span class="pill spotted">목격함</span>' : '<span class="pill unseen">미수집</span>');
+  let tailHtml = "";
+  if (tails.length) {
+    tailHtml = '<div class="tail-preview">' + tails.slice(0, 3).map(function (t) {
+      return '<span class="tail-chip">' + escapeHtml(t.reg || t.flightNo || "기록") + '</span>';
+    }).join("") + (tails.length > 3 ? '<span class="tail-chip">+' + (tails.length - 3) + '</span>' : "") + '</div>';
+  }
+  const firstAirline = (p.airlines && p.airlines[0]) ? p.airlines[0] : "기타";
+  return '' +
+    '<article class="plane-card ' + cls + '" data-id="' + escapeHtml(p.id) + '" role="button" tabindex="0" aria-label="' + escapeHtml(p.name) + ' 상세 보기">' +
+      '<div class="card-top">' +
+        '<span class="icao-tag">' + escapeHtml(p.icao) + '</span>' +
+        statePill +
+        '<button class="fav-btn ' + (fav ? "on" : "") + '" type="button" data-fav aria-label="' + escapeHtml(p.name) + ' 즐겨찾기 ' + (fav ? "해제" : "추가") + '" aria-pressed="' + (fav ? "true" : "false") + '">' + starSvg(fav) + '</button>' +
+      '</div>' +
+      '<div class="sil-box">' + svgSilhouette(p.sil) + '</div>' +
+      '<h2 class="plane-name">' + escapeHtml(p.name) + '</h2>' +
+      '<div class="plane-maker">' + escapeHtml(p.maker) + ' · ' + escapeHtml(firstAirline) + '</div>' +
+      '<div class="meta-row">' + planeStatusPills(p) + '</div>' +
+      tailHtml +
+      (note ? '<div class="card-note">' + escapeHtml(note) + '</div>' : "") +
+      '<div class="card-range">항속 ' + escapeHtml(p.range || "-") + '</div>' +
+      '<div class="quick-actions">' +
+        '<button class="mini-toggle ' + (spotted ? "on-spotted" : "") + '" type="button" data-action="spotted" aria-pressed="' + (spotted ? "true" : "false") + '">봤음</button>' +
+        '<button class="mini-toggle ' + (flown ? "on-flown" : "") + '" type="button" data-action="flown" aria-pressed="' + (flown ? "true" : "false") + '">탔음</button>' +
+      '</div>' +
+    '</article>';
+}
+
+function renderFilterChips() {
+  const row = document.getElementById("filterRow");
+  row.innerHTML = FILTERS.map(function (f) {
+    const on = activeFilter === f.key;
+    return '<button class="chip ' + (on ? "active" : "") + '" data-filter="' + f.key + '" type="button" aria-pressed="' + (on ? "true" : "false") + '">' + escapeHtml(f.label) + '</button>';
+  }).join("");
+}
+
+function renderDex() {
+  const all = getAllAircraft();
+  const q = searchQuery.trim().toLowerCase();
+  let spottedCount = 0, flownCount = 0, tailCount = 0;
+
+  const evaluated = all.map(function (p) {
+    const flown = getFlag(p, "flown");
+    const spotted = getFlag(p, "spotted") || flown;
+    const tails = getTails(p);
+    if (spotted) spottedCount += 1;
+    if (flown) flownCount += 1;
+    tailCount += tails.length;
+    return { p: p, flown: flown, spotted: spotted, tails: tails, note: getNote(p) };
+  });
+
+  document.getElementById("statTotal").textContent = String(all.length);
+  document.getElementById("statSpotted").textContent = String(spottedCount);
+  document.getElementById("statFlown").textContent = String(flownCount);
+  document.getElementById("statTails").textContent = String(tailCount);
+  const pct = all.length ? Math.round((spottedCount / all.length) * 100) : 0;
+  document.getElementById("runwayFill").style.width = pct + "%";
+  document.getElementById("runwayPct").textContent = pct + "% 수집 (" + spottedCount + "/" + all.length + ")";
+
+  document.querySelectorAll("#filterRow .chip").forEach(function (c) {
+    const on = c.dataset.filter === activeFilter;
+    c.classList.toggle("active", on);
+    c.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  const clearBtn = document.getElementById("searchClear");
+  clearBtn.hidden = searchQuery.length === 0;
+
+  const sortSelect = document.getElementById("sortSelect");
+  if (sortSelect) sortSelect.value = sortMode;
+
+  const sorted = sortEvaluated(evaluated);
+  const filtered = sorted.filter(function (item) {
+    if (!matchesFilter(item.p, item.flown, item.spotted)) return false;
+    if (!q) return true;
+    const hay = [
+      item.p.name, item.p.icao, item.p.maker, item.p.summary || "",
+      RARITY_LABELS[item.p.rarity] || "",
+      STATUS_LABELS[item.p.status] || "",
+      CATEGORY_LABELS[item.p.category] || "",
+      item.note || ""
+    ].concat(item.p.airlines || [])
+      .concat(item.tails.map(function (t) {
+        return [t.reg, t.kind, t.date, t.airline, t.flightNo, t.callsign, t.depAirport, t.arrAirport, t.depGate, t.arrGate, t.depRwy, t.arrRwy, t.route, t.note, t.seat, t.spotLocation].join(" ");
+      }))
+      .join(" ").toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+
+  document.getElementById("resultCount").textContent = filtered.length + "개 기종";
+  document.getElementById("resetFilters").hidden = !(activeFilter !== "all" || searchQuery.trim().length > 0);
+
+  const grid = document.getElementById("grid");
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">' +
+      '<div class="empty-title">조건에 맞는 기종이 없어요</div>' +
+      '<div class="empty-text">검색어를 지우거나 다른 필터를 골라 보세요. 도감에 없는 기체는 ‘+ 기종 추가’로 직접 넣을 수 있어요.</div>' +
+      '</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(cardHtml).join("");
+}
+
+function toggleFlag(plane, kind) {
+  if (kind === "flown") {
+    const cur = getFlag(plane, "flown");
+    if (cur) {
+      setFlag(plane, "flown", false);
+      toast(plane.icao + " 탑승 체크 해제");
+    } else {
+      setFlag(plane, "flown", true);
+      setFlag(plane, "spotted", true);
+      toast(plane.icao + " 탑승 체크!");
+    }
+  } else {
+    const cur = getFlag(plane, "spotted") || getFlag(plane, "flown");
+    if (cur) {
+      setFlag(plane, "spotted", false);
+      setFlag(plane, "flown", false);
+      toast(plane.icao + " 목격 체크 해제");
+    } else {
+      setFlag(plane, "spotted", true);
+      toast(plane.icao + " 목격 체크!");
+    }
+  }
+  renderDex();
+  renderStats();
+  renderSettings();
+  if (openPlaneId === plane.id) openDetail(plane.id, { keepScroll: true });
+}
+
+function toggleFav(plane) {
+  const next = !getFav(plane);
+  setFav(plane, next);
+  toast(next ? plane.icao + " 즐겨찾기 추가" : plane.icao + " 즐겨찾기 해제");
+  renderDex();
+  renderStats();
+  renderSettings();
+  if (openPlaneId === plane.id) openDetail(plane.id, { keepScroll: true });
+}
+
+/* ================= 기종 상세 시트 ================= */
+
+/** 로그북 레코드 대표 표기(등록부호가 없으면 편명). */
+function tailLabel(t) {
+  return t.reg || t.flightNo || "기록";
+}
+
+/** 레코드의 입력된 항목만 태그 문자열 배열로 만든다. */
+function tailTags(t) {
+  const tags = [];
+  if (t.date) tags.push(t.date);
+  if (t.airline) tags.push(t.airline);
+  if (t.flightNo) tags.push(t.flightNo);
+  if (t.callsign) tags.push(t.callsign);
+  const rt = routeText(t);
+  if (rt) tags.push(rt);
+  if (t.depGate) tags.push("출발 게이트 " + t.depGate);
+  if (t.arrGate) tags.push("도착 게이트 " + t.arrGate);
+  if (t.depRwy) tags.push("이륙 RWY " + t.depRwy);
+  if (t.arrRwy) tags.push("착륙 RWY " + t.arrRwy);
+  if (t.depTime) tags.push("출발 " + t.depTime);
+  if (t.arrTime) tags.push("도착 " + t.arrTime);
+  if (t.blockTime) tags.push("비행 " + t.blockTime);
+  if (t.cruiseAlt) tags.push(t.cruiseAlt);
+  if (t.seat) tags.push("좌석 " + t.seat);
+  if (t.cabin) tags.push(CABIN_LABELS[t.cabin] || t.cabin);
+  if (t.spotLocation) tags.push("촬영지 " + t.spotLocation);
+  if (t.gear) tags.push("장비 " + t.gear);
+  if (t.weather) tags.push("기상 " + t.weather);
+  return tags;
+}
+
+function routeText(t) {
+  if (t.depAirport && t.arrAirport) return t.depAirport + " → " + t.arrAirport;
+  if (t.depAirport) return t.depAirport;
+  if (t.arrAirport) return "→ " + t.arrAirport;
+  return t.route || "";
+}
+
+function tailItemHtml(t) {
+  const tags = tailTags(t);
+  const kind = KIND_LABELS[t.kind] || "";
+  const label = tailLabel(t);
+  return '' +
+    '<div class="tail-item">' +
+      '<div class="tail-info">' +
+        '<div class="tail-head">' +
+          '<span class="tail-reg">' + escapeHtml(label) + '</span>' +
+          (kind ? '<span class="pill kind-' + escapeHtml(t.kind) + '">' + escapeHtml(kind) + '</span>' : "") +
+          (!t.reg && t.flightNo ? '<span class="tail-subnote">등록부호 미입력</span>' : "") +
+        '</div>' +
+        (tags.length
+          ? '<div class="log-tags">' + tags.map(function (g) { return '<span class="log-tag">' + escapeHtml(g) + '</span>'; }).join("") + '</div>'
+          : '<div class="tail-meta">입력된 상세 정보 없음</div>') +
+        (t.note ? '<div class="tail-note">' + escapeHtml(t.note) + '</div>' : "") +
+      '</div>' +
+      '<div class="tail-actions">' +
+        '<button class="icon-mini" type="button" data-edit-tail="' + escapeHtml(t.id) + '" aria-label="' + escapeHtml(label) + ' 기록 수정">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 6l4 4"/></svg>' +
+        '</button>' +
+        '<button class="del-tail" type="button" data-del-tail="' + escapeHtml(t.id) + '" aria-label="' + escapeHtml(label) + ' 기록 삭제">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+}
+
+/* 로그북 비행시간 자동 계산: HH:MM 두 시각의 차이, 도착이 더 이르면 자정 넘김으로 계산 */
+function calcBlockTime(dep, arr) {
+  if (!dep || !arr) return "";
+  const d = String(dep).split(":").map(Number);
+  const a = String(arr).split(":").map(Number);
+  if (d.length < 2 || a.length < 2) return "";
+  if (!isFinite(d[0]) || !isFinite(d[1]) || !isFinite(a[0]) || !isFinite(a[1])) return "";
+  let mins = (a[0] * 60 + a[1]) - (d[0] * 60 + d[1]);
+  if (mins < 0) mins += 24 * 60;
+  if (mins === 0) return "";
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? (h + "h " + m + "m") : (h + "h");
+}
+
+function openDetail(id, opts) {
+  opts = opts || {};
+  const plane = getAllAircraft().find(function (x) { return x.id === id; });
+  if (!plane) return;
+  const sheet = document.getElementById("detailSheet");
+  const bd = document.getElementById("detailBackdrop");
+  const keepScroll = (opts.keepScroll && openPlaneId === id) ? sheet.scrollTop : 0;
+  openPlaneId = id;
+
+  const flown = getFlag(plane, "flown");
+  const spotted = getFlag(plane, "spotted") || flown;
+  const fav = getFav(plane);
+  const note = getNote(plane);
+  const tails = getTails(plane);
+  const rarity = plane.rarity || "common";
+  const isCustom = !!plane.isCustom;
+  const seatsLabel = plane.status === "cargo" ? "최대 화물" : "좌석 규모";
+  const tips = plane.tips || [];
+
+  const tagRow = '<span class="pill rar-' + escapeHtml(rarity) + '">' + escapeHtml(RARITY_LABELS[rarity] || "일반") + '</span>' +
+    '<span class="pill custom">' + escapeHtml(CATEGORY_LABELS[plane.category] || "광동체") + '</span>' +
+    '<span class="pill plain">' + escapeHtml(STATUS_LABELS[plane.status] || "여객기") + '</span>' +
+    (isCustom ? '<span class="pill custom">커스텀</span>' : "");
+
+  const tipsHtml = tips.length
+    ? '<div class="tip-list">' + tips.map(function (t, i) {
+        return '<div class="tip-row"><span class="tip-num">' + (i + 1) + '</span><span class="tip-text">' + escapeHtml(t) + '</span></div>';
+      }).join("") + '</div>'
+    : '<div class="empty-line">등록된 구별 포인트가 없어요.</div>';
+
+  const airlinesHtml = (plane.airlines || []).length
+    ? '<div class="airline-row">' + plane.airlines.map(function (a) {
+        return '<span class="airline-badge">' + escapeHtml(a) + '</span>';
+      }).join("") + '</div>'
+    : '<div class="empty-line">등록된 항공사가 없어요.</div>';
+
+  const tailsHtml = tails.length
+    ? '<div class="tail-list">' + tails.map(tailItemHtml).join("") + '</div>'
+    : '<div class="empty-line">아직 기록된 로그북이 없어요. 아래에서 첫 기록을 추가해 보세요.</div>';
+
+  const tailFormHtml = '' +
+    '<form class="form-box" id="addTailForm" novalidate>' +
+      '<div class="form-title" id="tailFormTitle">새 로그북 기록 추가</div>' +
+      '<div class="form-required-note">필수값은 <strong>등록부호 또는 편명</strong> 하나예요. 나머지는 비워도 저장돼요.</div>' +
+      '<div class="form-row">' +
+        '<label class="field-wrap"><span class="field-label">등록부호</span>' +
+          '<input class="field reg-input" name="reg" maxlength="10" placeholder="예: HL1234" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+        '</label>' +
+        '<label class="field-wrap"><span class="field-label">구분</span>' +
+          '<select class="field" name="kind">' +
+            '<option value="">선택 안 함</option>' +
+            '<option value="spotted">목격</option>' +
+            '<option value="flown">탑승</option>' +
+            '<option value="photo">촬영</option>' +
+          '</select>' +
+        '</label>' +
+      '</div>' +
+      '<div class="form-row">' +
+        '<label class="field-wrap"><span class="field-label">날짜</span>' +
+          '<input class="field" name="date" type="date">' +
+        '</label>' +
+        '<label class="field-wrap"><span class="field-label">편명</span>' +
+          '<input class="field" name="flightNo" maxlength="10" placeholder="예: KE001" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+        '</label>' +
+      '</div>' +
+      '<div class="form-row">' +
+        '<label class="field-wrap"><span class="field-label">출발 공항</span>' +
+          '<input class="field" name="depAirport" maxlength="4" placeholder="예: ICN" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+        '</label>' +
+        '<label class="field-wrap"><span class="field-label">도착 공항</span>' +
+          '<input class="field" name="arrAirport" maxlength="4" placeholder="예: NRT" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+        '</label>' +
+      '</div>' +
+      '<details class="logbook-more" id="tailDetails">' +
+        '<summary>상세 로그북 항목 펼치기 <span class="summary-sub">항공사 · 콜사인 · 게이트 · 활주로 · 시각 · 좌석 · 메모</span></summary>' +
+        '<div class="logbook-grid">' +
+          '<div class="group-label">기본 정보</div>' +
+          '<div class="form-row">' +
+            '<label class="field-wrap"><span class="field-label">항공사</span>' +
+              '<input class="field" name="airline" maxlength="30" placeholder="예: 아시아나항공" autocomplete="off">' +
+            '</label>' +
+            '<label class="field-wrap"><span class="field-label">호출부호(콜사인)</span>' +
+              '<input class="field" name="callsign" maxlength="10" placeholder="예: AAR102" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+            '</label>' +
+          '</div>' +
+          '<div class="group-label">구간 · 게이트 · 활주로</div>' +
+          '<div class="form-row">' +
+            '<label class="field-wrap"><span class="field-label">출발 게이트</span>' +
+              '<input class="field" name="depGate" maxlength="20" placeholder="예: T2 248" autocomplete="off">' +
+            '</label>' +
+            '<label class="field-wrap"><span class="field-label">도착 게이트/주기장</span>' +
+              '<input class="field" name="arrGate" maxlength="20" placeholder="예: 98" autocomplete="off">' +
+            '</label>' +
+          '</div>' +
+          '<div class="form-row">' +
+            '<label class="field-wrap"><span class="field-label">이륙 활주로</span>' +
+              '<input class="field" name="depRwy" maxlength="6" placeholder="예: 33L" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+            '</label>' +
+            '<label class="field-wrap"><span class="field-label">착륙 활주로</span>' +
+              '<input class="field" name="arrRwy" maxlength="6" placeholder="예: 34L" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+            '</label>' +
+          '</div>' +
+          '<div class="group-label">시간 · 비행 정보</div>' +
+          '<div class="form-row">' +
+            '<label class="field-wrap"><span class="field-label">출발 시각</span>' +
+              '<input class="field" name="depTime" type="time">' +
+            '</label>' +
+            '<label class="field-wrap"><span class="field-label">도착 시각</span>' +
+              '<input class="field" name="arrTime" type="time">' +
+            '</label>' +
+          '</div>' +
+          '<div class="form-row">' +
+            '<label class="field-wrap"><span class="field-label">비행 시간</span>' +
+              '<input class="field" name="blockTime" maxlength="20" placeholder="예: 2h 15m (자동 계산)" autocomplete="off">' +
+            '</label>' +
+            '<label class="field-wrap"><span class="field-label">순항 고도</span>' +
+              '<input class="field" name="cruiseAlt" maxlength="12" placeholder="예: FL370" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+            '</label>' +
+          '</div>' +
+          '<div class="form-row">' +
+            '<label class="field-wrap"><span class="field-label">좌석 번호</span>' +
+              '<input class="field" name="seat" maxlength="8" placeholder="예: 12K" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+            '</label>' +
+            '<label class="field-wrap"><span class="field-label">좌석 클래스</span>' +
+              '<select class="field" name="cabin">' +
+                '<option value="">선택 안 함</option>' +
+                '<option value="economy">이코노미</option>' +
+                '<option value="premium">프리미엄</option>' +
+                '<option value="business">비즈니스</option>' +
+                '<option value="first">퍼스트</option>' +
+                '<option value="cockpit">조종석·훈련</option>' +
+              '</select>' +
+            '</label>' +
+          '</div>' +
+          '<div class="group-label">현장 · 메모</div>' +
+          '<label class="field-wrap"><span class="field-label">스포팅/촬영 위치</span>' +
+            '<input class="field" name="spotLocation" maxlength="50" placeholder="예: 나리타 T1 전망대" autocomplete="off">' +
+          '</label>' +
+          '<label class="field-wrap"><span class="field-label">촬영 장비</span>' +
+            '<input class="field" name="gear" maxlength="50" placeholder="예: iPhone 16 Pro, 70-200mm" autocomplete="off">' +
+          '</label>' +
+          '<label class="field-wrap"><span class="field-label">기상 / METAR 메모</span>' +
+            '<input class="field" name="weather" maxlength="80" placeholder="예: RJAA 130600Z 32008KT 9999 FEW030" autocomplete="off" spellcheck="false">' +
+          '</label>' +
+          '<label class="field-wrap"><span class="field-label">상세 메모</span>' +
+            '<textarea class="field" name="note" rows="2" maxlength="500" placeholder="예: 착륙 활주로 확인, 창가 좌석"></textarea>' +
+          '</label>' +
+        '</div>' +
+      '</details>' +
+      '<div class="form-error" id="tailFormError" role="alert" hidden></div>' +
+      '<div class="btn-row">' +
+        '<button class="btn secondary" id="tailCancelEditBtn" type="button" hidden>수정 취소</button>' +
+        '<button class="btn primary" id="tailSubmitBtn" type="submit">기록 추가</button>' +
+      '</div>' +
+    '</form>';
+
+  sheet.innerHTML = '' +
+    '<div class="sheet-head">' +
+      '<div class="sheet-head-text">' +
+        '<div class="tag-row">' + tagRow + '</div>' +
+        '<h2 class="sheet-title">' + escapeHtml(plane.name) + '</h2>' +
+        '<div class="sheet-sub">' + escapeHtml(plane.maker) + ' · ICAO ' + escapeHtml(plane.icao) + '</div>' +
+      '</div>' +
+      '<div class="sheet-head-actions">' +
+        '<button class="icon-btn fav-toggle ' + (fav ? "on" : "") + '" id="detailFavBtn" type="button" aria-label="즐겨찾기" aria-pressed="' + (fav ? "true" : "false") + '">' + starSvg(fav) + '</button>' +
+        '<button class="icon-btn" id="closeDetailBtn" type="button" aria-label="닫기">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="sheet-sil">' + svgSilhouette(plane.sil) + '</div>' +
+
+    '<div class="big-toggles">' +
+      '<button class="big-toggle ' + (spotted ? "on-spotted" : "") + '" id="toggleSpottedBtn" type="button" aria-pressed="' + (spotted ? "true" : "false") + '">' + (spotted ? "✓ 목격함" : "목격함 체크") + '</button>' +
+      '<button class="big-toggle ' + (flown ? "on-flown" : "") + '" id="toggleFlownBtn" type="button" aria-pressed="' + (flown ? "true" : "false") + '">' + (flown ? "✓ 탑승함" : "탑승함 체크") + '</button>' +
+    '</div>' +
+
+    '<p class="detail-summary">' + escapeHtml(plane.summary || "") + '</p>' +
+
+    '<h3 class="section-title">핵심 제원</h3>' +
+    '<div class="spec-grid">' +
+      '<div class="spec-item"><div class="spec-k">전장</div><div class="spec-v">' + escapeHtml(plane.length || "-") + '</div></div>' +
+      '<div class="spec-item"><div class="spec-k">날개폭</div><div class="spec-v">' + escapeHtml(plane.wingspan || "-") + '</div></div>' +
+      '<div class="spec-item"><div class="spec-k">전고</div><div class="spec-v">' + escapeHtml(plane.height || "-") + '</div></div>' +
+      '<div class="spec-item"><div class="spec-k">항속거리</div><div class="spec-v">' + escapeHtml(plane.range || "-") + '</div></div>' +
+    '</div>' +
+    '<div class="spec-rows">' +
+      '<div class="spec-row"><div class="spec-row-label">순항속도</div><div class="spec-row-value">' + escapeHtml(plane.cruise || "-") + '</div></div>' +
+      '<div class="spec-row"><div class="spec-row-label">엔진</div><div class="spec-row-value">' + escapeHtml(plane.engines || "-") + '</div></div>' +
+      '<div class="spec-row"><div class="spec-row-label">' + seatsLabel + '</div><div class="spec-row-value">' + escapeHtml(plane.seats || "-") + '</div></div>' +
+    '</div>' +
+
+    '<h3 class="section-title">스포팅 구별 포인트</h3>' + tipsHtml +
+
+    '<h3 class="section-title">주요 운항 항공사</h3>' + airlinesHtml +
+
+    '<h3 class="section-title">빠른 메모</h3>' +
+    '<div class="form-box">' +
+      '<textarea class="field" id="quickNote" rows="2" maxlength="200" placeholder="이 기종에 대한 짧은 메모 (예: 나리타에서 봤던 그 기체)">' + escapeHtml(note) + '</textarea>' +
+      '<div class="note-foot"><span class="note-hint">메모는 버튼을 눌렀을 때만 저장돼요</span><button class="btn primary" id="saveNoteBtn" type="button">메모 저장</button></div>' +
+    '</div>' +
+
+    '<h3 class="section-title">내 로그북 기록 (' + tails.length + ')</h3>' +
+    tailsHtml +
+
+    tailFormHtml +
+
+    (isCustom
+      ? '<div id="customDeleteArea" style="margin-top:16px;">' +
+          '<button class="btn danger full" id="customDeleteBtn" type="button">이 커스텀 기종 삭제</button>' +
+        '</div>'
+      : "");
+
+  bd.classList.add("open");
+  bd.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  sheet.scrollTop = keepScroll;
+
+  bindDetail(plane);
+}
+
+function bindDetail(plane) {
+  const sheet = document.getElementById("detailSheet");
+  let editingId = null;
+
+  const closeBtn = sheet.querySelector("#closeDetailBtn");
+  if (closeBtn) closeBtn.addEventListener("click", closeDetail);
+
+  const favBtn = sheet.querySelector("#detailFavBtn");
+  if (favBtn) favBtn.addEventListener("click", function () {
+    const next = !getFav(plane);
+    setFav(plane, next);
+    favBtn.classList.toggle("on", next);
+    favBtn.setAttribute("aria-pressed", next ? "true" : "false");
+    favBtn.innerHTML = starSvg(next);
+    toast(next ? plane.icao + " 즐겨찾기 추가" : plane.icao + " 즐겨찾기 해제");
+    renderDex();
+    renderStats();
+    renderSettings();
+  });
+
+  const ts = sheet.querySelector("#toggleSpottedBtn");
+  if (ts) ts.addEventListener("click", function () { toggleFlag(plane, "spotted"); });
+  const tf = sheet.querySelector("#toggleFlownBtn");
+  if (tf) tf.addEventListener("click", function () { toggleFlag(plane, "flown"); });
+
+  const saveNoteBtn = sheet.querySelector("#saveNoteBtn");
+  if (saveNoteBtn) saveNoteBtn.addEventListener("click", function () {
+    const ta = sheet.querySelector("#quickNote");
+    const val = ta ? ta.value : "";
+    setNote(plane, val);
+    toast(String(val || "").trim() ? "메모 저장됨" : "메모 삭제됨");
+    renderDex();
+    renderStats();
+    renderSettings();
+  });
+
+  sheet.querySelectorAll("[data-del-tail]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const tid = btn.dataset.delTail;
+      const next = getTails(plane).filter(function (t) { return t.id !== tid; });
+      setTails(plane, next);
+      toast("로그북 기록 삭제됨");
+      renderDex();
+      renderStats();
+      renderSettings();
+      openDetail(plane.id, { keepScroll: true });
+    });
+  });
+
+  const form = sheet.querySelector("#addTailForm");
+  const titleEl = sheet.querySelector("#tailFormTitle");
+  const submitBtn = sheet.querySelector("#tailSubmitBtn");
+  const cancelEditBtn = sheet.querySelector("#tailCancelEditBtn");
+  const errEl = sheet.querySelector("#tailFormError");
+  const detailsEl = sheet.querySelector("#tailDetails");
+
+  function showErr(msg) {
+    if (!errEl) return;
+    errEl.textContent = msg;
+    errEl.hidden = false;
+  }
+  function clearErr() {
+    if (!errEl) return;
+    errEl.textContent = "";
+    errEl.hidden = true;
+  }
+
+  function exitEditMode() {
+    editingId = null;
+    if (form) form.reset();
+    if (titleEl) titleEl.textContent = "새 로그북 기록 추가";
+    if (submitBtn) submitBtn.textContent = "기록 추가";
+    if (cancelEditBtn) cancelEditBtn.hidden = true;
+    clearErr();
+  }
+
+  function enterEditMode(record) {
+    if (!form) return;
+    editingId = record.id;
+    const set = function (name, val) {
+      const el = form.elements[name];
+      if (el) el.value = val || "";
+    };
+    set("reg", record.reg);
+    set("kind", record.kind);
+    set("date", record.date);
+    set("flightNo", record.flightNo);
+    set("depAirport", record.depAirport);
+    set("arrAirport", record.arrAirport);
+    const extraFields = ["airline", "callsign", "depGate", "arrGate", "depRwy", "arrRwy", "depTime", "arrTime", "blockTime", "cruiseAlt", "seat", "cabin", "spotLocation", "gear", "weather", "note"];
+    let hasExtra = false;
+    extraFields.forEach(function (n) {
+      set(n, record[n]);
+      if (record[n]) hasExtra = true;
+    });
+    const bt = form.elements["blockTime"];
+    if (bt) bt.dataset.auto = "0";
+    if (detailsEl && hasExtra) detailsEl.open = true;
+    if (titleEl) titleEl.textContent = "로그북 기록 수정";
+    if (submitBtn) submitBtn.textContent = "수정 저장";
+    if (cancelEditBtn) cancelEditBtn.hidden = false;
+    clearErr();
+    try { form.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+  }
+
+  sheet.querySelectorAll("[data-edit-tail]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const tid = btn.dataset.editTail;
+      const rec = getTails(plane).find(function (t) { return t.id === tid; });
+      if (rec) enterEditMode(rec);
+    });
+  });
+
+  if (cancelEditBtn) cancelEditBtn.addEventListener("click", exitEditMode);
+
+  if (form) {
+    form.addEventListener("input", function (e) {
+      if (!e.target) return;
+      const name = e.target.name;
+      if (name === "depTime" || name === "arrTime") {
+        const dep = form.elements["depTime"] ? form.elements["depTime"].value : "";
+        const arr = form.elements["arrTime"] ? form.elements["arrTime"].value : "";
+        const calc = calcBlockTime(dep, arr);
+        const bt = form.elements["blockTime"];
+        if (bt && (String(bt.value).trim() === "" || bt.dataset.auto === "1")) {
+          bt.value = calc;
+          bt.dataset.auto = calc ? "1" : "0";
+        }
+      } else if (name === "blockTime") {
+        e.target.dataset.auto = "0";
+      }
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const get = function (n) { return String(fd.get(n) || "").trim(); };
+      const reg = get("reg").toUpperCase();
+      const flightNo = get("flightNo").toUpperCase();
+      if (!reg && !flightNo) {
+        showErr("등록부호 또는 편명 중 하나는 꼭 입력해 주세요.");
+        return;
+      }
+      if (reg && !/^[A-Z0-9-]{3,10}$/.test(reg)) {
+        showErr("등록부호를 확인해 주세요. 예: HL1234, B-1234, N172SP");
+        return;
+      }
+      const existing = getTails(plane);
+      const dup = existing.some(function (t) {
+        if (editingId && t.id === editingId) return false;
+        if (reg) return String(t.reg || "").toUpperCase() === reg;
+        return !t.reg && t.flightNo === flightNo && t.date === get("date");
+      });
+      if (dup) {
+        showErr((reg || flightNo) + " 는 이 기종에 이미 기록돼 있어요.");
+        return;
+      }
+      const depTime = get("depTime");
+      const arrTime = get("arrTime");
+      let blockTime = get("blockTime");
+      if (!blockTime) blockTime = calcBlockTime(depTime, arrTime);
+      const prev = editingId ? existing.find(function (t) { return t.id === editingId; }) : null;
+      const normalized = normalizeTails([{
+        id: editingId || ("tail_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6)),
+        reg: reg,
+        kind: get("kind"),
+        date: get("date"),
+        airline: get("airline"),
+        flightNo: flightNo,
+        callsign: get("callsign"),
+        depAirport: get("depAirport").toUpperCase(),
+        arrAirport: get("arrAirport").toUpperCase(),
+        depGate: get("depGate"),
+        arrGate: get("arrGate"),
+        depRwy: get("depRwy"),
+        arrRwy: get("arrRwy"),
+        depTime: depTime,
+        arrTime: arrTime,
+        blockTime: blockTime,
+        cruiseAlt: get("cruiseAlt"),
+        seat: get("seat"),
+        cabin: get("cabin"),
+        spotLocation: get("spotLocation"),
+        gear: get("gear"),
+        weather: get("weather"),
+        note: get("note"),
+        createdAt: prev ? prev.createdAt : new Date().toISOString()
+      }])[0];
+      if (!normalized) {
+        showErr("기록을 다시 확인해 주세요.");
+        return;
+      }
+      let next;
+      if (editingId) {
+        next = existing.map(function (t) { return t.id === editingId ? normalized : t; });
+      } else {
+        next = [normalized].concat(existing);
+      }
+      setTails(plane, next);
+      setFlag(plane, "spotted", true);
+      toast(editingId ? "로그북 기록 수정됨" : ((normalized.reg || normalized.flightNo) + " 기록 추가!"));
+      editingId = null;
+      renderDex();
+      renderStats();
+      renderSettings();
+      openDetail(plane.id, { keepScroll: true });
+    });
+  }
+
+  const delCustom = sheet.querySelector("#customDeleteBtn");
+  if (delCustom) {
+    delCustom.addEventListener("click", function () {
+      const area = sheet.querySelector("#customDeleteArea");
+      if (!area) return;
+      area.innerHTML = '<div class="confirm-box danger">' +
+        '<div class="confirm-title">커스텀 기종 삭제</div>' +
+        '<div class="confirm-text">' + escapeHtml(plane.name) + ' 기종과 이 기종에 남긴 기록이 함께 삭제돼요. 계속할까요?</div>' +
+        '<div class="confirm-actions">' +
+          '<button class="btn secondary" type="button" id="cancelDelCustom">취소</button>' +
+          '<button class="btn danger-solid" type="button" id="confirmDelCustom">삭제</button>' +
+        '</div>' +
+      '</div>';
+      const cancelBtn = area.querySelector("#cancelDelCustom");
+      if (cancelBtn) cancelBtn.addEventListener("click", function () { openDetail(plane.id, { keepScroll: true }); });
+      const okBtn = area.querySelector("#confirmDelCustom");
+      if (okBtn) okBtn.addEventListener("click", function () {
+        const rest = getCustomAircraft().filter(function (x) { return x.id !== plane.id; });
+        writeJson(K("custom_list"), rest);
+        lsRemove(K("flag:" + plane.id + ":spotted"));
+        lsRemove(K("flag:" + plane.id + ":flown"));
+        lsRemove(K("tails:" + plane.id));
+        toast(plane.icao + " 커스텀 기종 삭제됨");
+        closeDetail();
+        renderDex();
+        renderStats();
+        renderSettings();
+      });
+    });
+  }
+}
+
+function closeDetail() {
+  openPlaneId = null;
+  const bd = document.getElementById("detailBackdrop");
+  bd.classList.remove("open");
+  bd.setAttribute("aria-hidden", "true");
+  updateModalLock();
+}
+
+function updateModalLock() {
+  const anyOpen = document.getElementById("detailBackdrop").classList.contains("open") ||
+    document.getElementById("addBackdrop").classList.contains("open");
+  document.body.classList.toggle("modal-open", anyOpen);
+}
+
+/* ================= 기종 추가 모달 ================= */
+
+function syncAddCategory() {
+  document.querySelectorAll("[data-add-cat]").forEach(function (b) {
+    const on = b.dataset.addCat === addCategory;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const prev = document.getElementById("addSilPreview");
+  if (prev) prev.innerHTML = svgSilhouette(defaultSilForCategory(addCategory));
+}
+
+function resetAddForm() {
+  const form = document.getElementById("addForm");
+  if (form) form.reset();
+  const err = document.getElementById("addFormError");
+  if (err) { err.textContent = ""; err.hidden = true; }
+}
+
+function openAdd() {
+  addCategory = "wide";
+  resetAddForm();
+  syncAddCategory();
+  const bd = document.getElementById("addBackdrop");
+  bd.classList.add("open");
+  bd.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+}
+
+function closeAdd() {
+  const bd = document.getElementById("addBackdrop");
+  bd.classList.remove("open");
+  bd.setAttribute("aria-hidden", "true");
+  updateModalLock();
+}
+
+function handleAddSubmit(e) {
+  e.preventDefault();
+  const form = document.getElementById("addForm");
+  const fd = new FormData(form);
+  const name = String(fd.get("name") || "").trim();
+  const icao = String(fd.get("icao") || "").trim().toUpperCase();
+  const errEl = document.getElementById("addFormError");
+  function showErr(msg) {
+    if (!errEl) return;
+    errEl.textContent = msg;
+    errEl.hidden = false;
+  }
+  if (!name || !icao) {
+    showErr("기종명과 ICAO 코드는 꼭 입력해 주세요.");
+    return;
+  }
+  const baseIcaos = {};
+  BASE_AIRCRAFT.forEach(function (a) {
+    String(a.icao).split("/").forEach(function (code) { baseIcaos[code.trim().toUpperCase()] = true; });
+  });
+  const custom = getCustomAircraft();
+  if (baseIcaos[icao] || custom.some(function (c) { return c.icao.toUpperCase() === icao; })) {
+    showErr(icao + " 는 이미 도감에 있는 기종 코드예요. 다른 코드로 추가해 주세요.");
+    return;
+  }
+  const airlines = String(fd.get("airlines") || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  const tips = String(fd.get("tips") || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+  const aircraft = normalizeCustom({
+    id: "custom_" + Date.now().toString(36),
+    name: name,
+    icao: icao,
+    maker: String(fd.get("maker") || "").trim(),
+    category: addCategory,
+    engines: String(fd.get("engines") || "").trim(),
+    length: String(fd.get("length") || "").trim(),
+    wingspan: String(fd.get("wingspan") || "").trim(),
+    height: String(fd.get("height") || "").trim(),
+    range: String(fd.get("range") || "").trim(),
+    cruise: String(fd.get("cruise") || "").trim(),
+    seats: String(fd.get("seats") || "").trim(),
+    airlines: airlines,
+    tips: tips,
+    summary: String(fd.get("summary") || "").trim(),
+    sil: defaultSilForCategory(addCategory),
+    isCustom: true
+  }, custom.length);
+  if (!aircraft) {
+    showErr("기종 정보를 다시 확인해 주세요.");
+    return;
+  }
+  writeJson(K("custom_list"), custom.concat([aircraft]));
+  closeAdd();
+  renderDex();
+  renderStats();
+  renderSettings();
+  toast(icao + " 도감에 추가!");
+}
+
+/* ================= 비교 모드 ================= */
+
+function fmtShort(val, unit) {
+  if (unit === "Mach") return "Mach " + val.toFixed(2);
+  return val.toLocaleString(undefined, { maximumFractionDigits: 1 }) + unit;
+}
+
+function cmpRow(k, va, vb) {
+  return '<div class="cmp-row"><div class="cmp-row-k">' + escapeHtml(k) + '</div>' +
+    '<div class="cmp-row-v">' + va + '</div><div class="cmp-row-v">' + vb + '</div></div>';
+}
+
+function renderCompare() {
+  const root = document.getElementById("compareRoot");
+  if (!root) return;
+  const all = getAllAircraft();
+  if (!all.some(function (x) { return x.id === compareA; })) compareA = all[0] ? all[0].id : "";
+  if (!all.some(function (x) { return x.id === compareB; })) compareB = all[1] ? all[1].id : (all[0] ? all[0].id : "");
+  const a = all.find(function (x) { return x.id === compareA; });
+  const b = all.find(function (x) { return x.id === compareB; });
+  if (!a || !b) return;
+
+  function options(sel) {
+    return all.map(function (x) {
+      return '<option value="' + escapeHtml(x.id) + '"' + (x.id === sel ? " selected" : "") + '>' + escapeHtml(x.name) + ' (' + escapeHtml(x.icao) + ')</option>';
+    }).join("");
+  }
+
+  const metrics = [
+    { label: "전장", key: "length", unit: "m", get: function (x) { return parseFirstNumber(x.length); } },
+    { label: "날개폭", key: "wingspan", unit: "m", get: function (x) { return parseFirstNumber(x.wingspan); } },
+    { label: "항속거리", key: "range", unit: "km", get: function (x) { return parseFirstNumber(x.range); } },
+    { label: "순항속도", key: "cruise", unit: "Mach", get: function (x) { return parseMach(x.cruise); } }
+  ];
+
+  const barsHtml = metrics.map(function (m) {
+    const va = m.get(a), vb = m.get(b);
+    const textA = a[m.key] || "-", textB = b[m.key] || "-";
+    if (va === null || vb === null) {
+      return '<div class="cmp-metric">' +
+        '<div class="cmp-metric-label">' + m.label + '</div>' +
+        '<div class="cmp-text-row"><span class="cmp-text-a">' + escapeHtml(textA) + '</span><span class="cmp-text-b">' + escapeHtml(textB) + '</span></div>' +
+      '</div>';
+    }
+    const max = Math.max(va, vb) || 1;
+    const pa = Math.round((va / max) * 100), pb = Math.round((vb / max) * 100);
+    const winA = va > vb, winB = vb > va;
+    return '<div class="cmp-metric">' +
+      '<div class="cmp-metric-label">' + m.label + '</div>' +
+      '<div class="cmp-bar-row">' +
+        '<span class="cmp-bar-val ' + (winA ? "win" : "") + '">' + escapeHtml(fmtShort(va, m.unit)) + (winA ? '<span class="cmp-win-tag">우세</span>' : "") + '</span>' +
+        '<div class="cmp-bar-track"><div class="cmp-bar fill-a" style="width:' + pa + '%"></div></div>' +
+      '</div>' +
+      '<div class="cmp-bar-row">' +
+        '<span class="cmp-bar-val ' + (winB ? "win" : "") + '">' + escapeHtml(fmtShort(vb, m.unit)) + (winB ? '<span class="cmp-win-tag">우세</span>' : "") + '</span>' +
+        '<div class="cmp-bar-track"><div class="cmp-bar fill-b" style="width:' + pb + '%"></div></div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+
+  const rarityPill = function (x) {
+    return '<span class="pill rar-' + escapeHtml(x.rarity || "common") + '">' + escapeHtml(RARITY_LABELS[x.rarity] || "일반") + '</span>';
+  };
+  const seatsLabelOf = function (x) { return x.status === "cargo" ? "최대 화물" : "좌석 규모"; };
+
+  root.innerHTML = '' +
+    '<h3 class="section-title">기종 비교</h3>' +
+    '<div class="card">' +
+      '<div class="cmp-selects">' +
+        '<label class="field-wrap"><span class="field-label">기종 A</span>' +
+          '<select class="field" id="compareA" aria-label="비교할 기종 A">' + options(compareA) + '</select>' +
+        '</label>' +
+        '<button class="icon-btn swap-btn" id="compareSwap" type="button" aria-label="A와 B 바꾸기">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg>' +
+        '</button>' +
+        '<label class="field-wrap"><span class="field-label">기종 B</span>' +
+          '<select class="field" id="compareB" aria-label="비교할 기종 B">' + options(compareB) + '</select>' +
+        '</label>' +
+      '</div>' +
+      '<div class="cmp-sides">' +
+        '<div class="cmp-side">' +
+          '<div class="sil-box">' + svgSilhouette(a.sil) + '</div>' +
+          '<div class="cmp-name">' + escapeHtml(a.name) + '</div>' +
+          '<div class="cmp-sub">' + escapeHtml(a.icao) + ' · ' + escapeHtml(RARITY_LABELS[a.rarity] || "일반") + '</div>' +
+        '</div>' +
+        '<div class="cmp-side">' +
+          '<div class="sil-box">' + svgSilhouette(b.sil) + '</div>' +
+          '<div class="cmp-name">' + escapeHtml(b.name) + '</div>' +
+          '<div class="cmp-sub">' + escapeHtml(b.icao) + ' · ' + escapeHtml(RARITY_LABELS[b.rarity] || "일반") + '</div>' +
+        '</div>' +
+      '</div>' +
+      barsHtml +
+      '<div class="cmp-table">' +
+        cmpRow("희귀도", rarityPill(a), rarityPill(b)) +
+        cmpRow("전고", escapeHtml(a.height || "-"), escapeHtml(b.height || "-")) +
+        cmpRow("엔진", escapeHtml(a.engines || "-"), escapeHtml(b.engines || "-")) +
+        '<div class="cmp-row"><div class="cmp-row-k">' + seatsLabelOf(a) + ' / ' + seatsLabelOf(b) + '</div>' +
+          '<div class="cmp-row-v">' + escapeHtml(a.seats || "-") + '</div>' +
+          '<div class="cmp-row-v">' + escapeHtml(b.seats || "-") + '</div></div>' +
+        cmpRow("항공사", escapeHtml((a.airlines || []).join(", ") || "-"), escapeHtml((b.airlines || []).join(", ") || "-")) +
+      '</div>' +
+    '</div>';
+}
+
+/* ================= 실루엣 · 구별 포인트 퀴즈 ================= */
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+/** 기종명·ICAO에서 모델 코드 토큰(예: A350, 787-9, 737)을 추출한다. */
+function modelTokens(ac) {
+  const set = {};
+  const src = String(ac.name || "") + " " + String(ac.icao || "");
+  const re = /\b[A-Z]{1,4}\d{2,3}(?:-\d+)?|\b\d{3}(?:-\d+)?/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const tok = m[0].toUpperCase();
+    set[tok] = true;
+    const dash = tok.indexOf("-");
+    if (dash > 0) set[tok.slice(0, dash)] = true;
+  }
+  return set;
+}
+
+/** 다른 기종의 모델명이 드러나지 않는 구별 포인트만 골라낸다. */
+function validHintTips(ac, all) {
+  const targetTokens = modelTokens(ac);
+  const banned = {};
+  all.forEach(function (other) {
+    if (other.id === ac.id) return;
+    const ot = modelTokens(other);
+    Object.keys(ot).forEach(function (k) { if (!targetTokens[k]) banned[k] = true; });
+  });
+  const bannedList = Object.keys(banned);
+  return (ac.tips || []).filter(function (tip) {
+    const up = String(tip).toUpperCase();
+    return !bannedList.some(function (tok) { return up.indexOf(tok) >= 0; });
+  });
+}
+
+function buildQuizQuestion() {
+  const all = getAllAircraft();
+  if (all.length < 4) return null;
+  let type = quizMode;
+  if (type === "mix") type = Math.random() < 0.5 ? "silhouette" : "hint";
+  const pool = shuffleArr(all.slice());
+  let answer = null, tipText = null;
+  if (type === "hint") {
+    for (let i = 0; i < pool.length; i++) {
+      const tips = validHintTips(pool[i], all);
+      if (!tips.length) continue;
+      answer = pool[i];
+      tipText = tips[Math.floor(Math.random() * tips.length)];
+      break;
+    }
+    if (!answer) { type = "silhouette"; answer = pool[0]; tipText = null; }
+  } else {
+    answer = pool[0];
+  }
+  const others = shuffleArr(all.filter(function (x) { return x.id !== answer.id; }));
+  const choices = shuffleArr([answer.id].concat(others.slice(0, 3).map(function (x) { return x.id; })));
+  return { type: type, answerId: answer.id, choices: choices, tipText: tipText };
+}
+
+function renderQuiz() {
+  const root = document.getElementById("quizRoot");
+  if (!root) return;
+  const all = getAllAircraft();
+  if (!quiz) quiz = buildQuizQuestion();
+  if (!quiz) {
+    root.innerHTML = '<h3 class="section-title">실루엣 · 구별 포인트 퀴즈</h3><div class="card"><div class="empty-line">퀴즈를 만들 기종이 부족해요.</div></div>';
+    return;
+  }
+  const streak = getQuizStreak();
+  const high = getQuizHigh();
+  const answer = all.find(function (x) { return x.id === quiz.answerId; }) || { name: "", icao: "", sil: "a350" };
+  const modes = [
+    { key: "mix", label: "섞어서" },
+    { key: "silhouette", label: "실루엣" },
+    { key: "hint", label: "힌트" }
+  ];
+  const modeChips = modes.map(function (m) {
+    const on = quizMode === m.key;
+    return '<button class="chip ' + (on ? "active" : "") + '" type="button" data-quiz-mode="' + m.key + '" aria-pressed="' + (on ? "true" : "false") + '">' + m.label + '</button>';
+  }).join("");
+
+  let promptHtml;
+  if (quiz.type === "silhouette") {
+    promptHtml = '<div class="quiz-sil">' + svgSilhouette(answer.sil) + '</div>' +
+      '<div class="quiz-question">이 실루엣은 어느 기종일까요?</div>';
+  } else {
+    promptHtml = '<div class="quiz-tip">“' + escapeHtml(quiz.tipText || "") + '”</div>' +
+      '<div class="quiz-question">이 스포팅 구별 포인트가 말하는 기종은?</div>';
+  }
+
+  const answered = quizSelected !== null;
+  const choicesHtml = quiz.choices.map(function (cid) {
+    const c = all.find(function (x) { return x.id === cid; });
+    if (!c) return "";
+    let cls = "";
+    if (answered) {
+      if (cid === quiz.answerId) cls = "correct";
+      else if (cid === quizSelected) cls = "wrong";
+      else cls = "dim";
+    }
+    return '<button class="quiz-choice ' + cls + '" type="button" data-quiz-choice="' + escapeHtml(cid) + '"' + (answered ? ' disabled' : "") + '>' + escapeHtml(c.name) + ' <span class="quiz-choice-icao">' + escapeHtml(c.icao) + '</span></button>';
+  }).join("");
+
+  let feedbackHtml;
+  if (answered) {
+    const ok = quizSelected === quiz.answerId;
+    feedbackHtml = '<div class="quiz-feedback ' + (ok ? "ok" : "no") + '" role="status">' +
+      (ok ? "정답! " : "아쉽다! 정답은 ") + escapeHtml(answer.name) + ' (' + escapeHtml(answer.icao) + ')' +
+      '</div>';
+  } else {
+    feedbackHtml = '<div class="quiz-feedback hint">보기 중 하나를 골라 보세요.</div>';
+  }
+
+  root.innerHTML = '' +
+    '<h3 class="section-title">실루엣 · 구별 포인트 퀴즈</h3>' +
+    '<div class="card quiz-card">' +
+      '<div class="quiz-top">' +
+        '<div class="quiz-score">' +
+          '<span>연속 정답 <strong>' + streak + '</strong></span>' +
+          '<span>최고 <strong>' + high + '</strong></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="chip-wrap quiz-modes" role="group" aria-label="퀴즈 종류">' + modeChips + '</div>' +
+      '<div class="quiz-prompt">' + promptHtml + '</div>' +
+      '<div class="quiz-choices">' + choicesHtml + '</div>' +
+      feedbackHtml +
+      '<button class="btn primary full" id="quizNextBtn" type="button">' + (answered ? "다음 문제" : "다른 문제 보기") + '</button>' +
+    '</div>';
+}
+
+/* ================= 도전과제 · 배지 ================= */
+
+function badgeIcon(key) {
+  if (key === "glyph-A") return '<span class="badge-glyph">A</span>';
+  if (key === "glyph-B") return '<span class="badge-glyph">B</span>';
+  const paths = {
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    plane: '<path d="M21 3L3 10.5l6.5 2.5L12 20l3.5-6.5L21 3z"/><path d="M10 16l5-5"/>',
+    crown: '<path d="M3 18h18"/><path d="M4 8l4.5 4L12 5l3.5 7L20 8l-2 9H6L4 8z"/>',
+    star: '<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7L12 3z"/>',
+    wide: '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1.2"/><circle cx="16" cy="12" r="1.2"/>',
+    narrow: '<rect x="7" y="5" width="10" height="14" rx="4"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="10" r="1"/>',
+    hash: '<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
+    box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+  };
+  return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[key] || paths.star) + '</svg>';
+}
+
+function computeAchievements(s, flightStats) {
+  const all = getAllAircraft();
+  const isSpotted = function (a) { return getFlag(a, "spotted") || getFlag(a, "flown"); };
+  const countSpotted = function (list) { return list.filter(isSpotted).length; };
+  const flownCount = all.filter(function (a) { return getFlag(a, "flown"); }).length;
+  const spottedCount = countSpotted(all);
+  const wide = all.filter(function (a) { return a.category === "wide"; });
+  const narrow = all.filter(function (a) { return a.category === "narrow"; });
+  const legendary = all.filter(function (a) { return a.rarity === "legendary"; });
+  const rarePlus = all.filter(function (a) { return a.rarity === "legendary" || a.rarity === "rare"; });
+  const airbus = all.filter(function (a) { return String(a.maker).toLowerCase().indexOf("airbus") >= 0; });
+  const boeing = all.filter(function (a) { return String(a.maker).toLowerCase().indexOf("boeing") >= 0; });
+  const cargo = all.filter(function (a) { return a.status === "cargo"; });
+  const trainer = all.find(function (a) { return a.id === "c172"; });
+  const trainerSpotted = !!(trainer && isSpotted(trainer));
+  const favCount = all.filter(getFav).length;
+  let regCount = 0;
+  all.forEach(function (a) {
+    getTails(a).forEach(function (t) { if (t.reg) regCount += 1; });
+  });
+  const quizHigh = getQuizHigh();
+  const dWide = countSpotted(wide), dNarrow = countSpotted(narrow);
+  const dLegend = countSpotted(legendary), dRare = countSpotted(rarePlus);
+  const dAirbus = countSpotted(airbus), dBoeing = countSpotted(boeing);
+  const dCargo = countSpotted(cargo);
+
+  const badges = [
+    { id: "first_spot", title: "첫 목격", desc: "기종을 1종 이상 목격했어요", icon: "eye", cur: Math.min(spottedCount, 1), goal: 1, progress: spottedCount + "종 목격" },
+    { id: "first_flown", title: "첫 탑승", desc: "기종을 1종 이상 탔어요", icon: "plane", cur: Math.min(flownCount, 1), goal: 1, progress: flownCount + "종 탑승" },
+    { id: "legend", title: "전설 수집가", desc: "전설 등급 기종 모두 목격", icon: "crown", cur: dLegend, goal: legendary.length, progress: dLegend + "/" + legendary.length },
+    { id: "rare5", title: "희귀 헌터", desc: "전설·희귀 기종 5종 이상 목격", icon: "star", cur: Math.min(dRare, 5), goal: 5, progress: dRare + "종" },
+    { id: "wide_master", title: "광동체 마스터", desc: "광동체 기종 모두 목격", icon: "wide", cur: dWide, goal: wide.length, progress: dWide + "/" + wide.length },
+    { id: "narrow_master", title: "협동체 마스터", desc: "협동체 기종 모두 목격", icon: "narrow", cur: dNarrow, goal: narrow.length, progress: dNarrow + "/" + narrow.length },
+    { id: "airbus", title: "에어버스 콜렉터", desc: "에어버스 기종 5종 이상 목격", icon: "glyph-A", cur: Math.min(dAirbus, 5), goal: 5, progress: dAirbus + "/" + airbus.length },
+    { id: "boeing", title: "보잉 콜렉터", desc: "보잉 기종 5종 이상 목격", icon: "glyph-B", cur: Math.min(dBoeing, 5), goal: 5, progress: dBoeing + "/" + boeing.length },
+    { id: "tails5", title: "등록부호 수집가", desc: "HL 등록부호 5개 이상 기록", icon: "hash", cur: Math.min(regCount, 5), goal: 5, progress: regCount + "개" },
+    { id: "cargo", title: "화물기 스포터", desc: "화물기 3종 모두 목격", icon: "box", cur: dCargo, goal: cargo.length, progress: dCargo + "/" + cargo.length },
+    { id: "trainer", title: "훈련기 조종사", desc: "Cessna 172S 목격 또는 탑승", icon: "cap", cur: trainerSpotted ? 1 : 0, goal: 1, progress: trainerSpotted ? "1/1" : "0/1" },
+    { id: "globe", title: "장거리 여행자", desc: "누적 추정 비행거리 10,000km 이상", icon: "globe", cur: Math.min(flightStats.totalKm, 10000), goal: 10000, progress: flightStats.totalKm.toLocaleString() + "km" },
+    { id: "quiz5", title: "퀴즈 달인", desc: "퀴즈 최고 연속 정답 5회 이상", icon: "target", cur: Math.min(quizHigh, 5), goal: 5, progress: "최고 " + quizHigh + "연속" },
+    { id: "fav3", title: "즐겨찾기 팬", desc: "즐겨찾기 기종 3종 이상", icon: "heart", cur: Math.min(favCount, 3), goal: 3, progress: favCount + "종" }
+  ];
+  return badges.map(function (b) {
+    return { id: b.id, title: b.title, desc: b.desc, icon: b.icon, progress: b.progress, unlocked: b.cur >= b.goal };
+  });
+}
+
+/* ================= CSV(엑셀용) 내보내기 ================= */
+
+function csvCell(v) {
+  const s = String(v === undefined || v === null ? "" : v);
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function buildCsv() {
+  const s = computeStats();
+  const header = [
+    "기종명", "ICAO", "등록부호", "구분", "날짜", "항공사", "편명", "호출부호",
+    "출발공항", "도착공항", "출발게이트", "도착게이트", "이륙활주로", "착륙활주로",
+    "출발시각", "도착시각", "비행시간", "순항고도", "좌석번호", "좌석클래스",
+    "촬영위치", "촬영장비", "기상", "메모"
+  ];
+  const rows = [header];
+  s.recentTails.forEach(function (it) {
+    const t = it.tail;
+    rows.push([
+      it.aircraftName, it.aircraftIcao, t.reg, KIND_LABELS[t.kind] || "", t.date, t.airline, t.flightNo, t.callsign,
+      t.depAirport, t.arrAirport, t.depGate, t.arrGate, t.depRwy, t.arrRwy,
+      t.depTime, t.arrTime, t.blockTime, t.cruiseAlt, t.seat, CABIN_LABELS[t.cabin] || "",
+      t.spotLocation, t.gear, t.weather, t.note
+    ]);
+  });
+  return "\uFEFF" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+}
+
+/* ================= 내 로그·통계 탭 ================= */
+
+function coverageRow(label, spotted, total, color) {
+  const pct = total ? Math.round((spotted / total) * 100) : 0;
+  return '<div class="cov-row">' +
+    '<div class="cov-head">' +
+      '<span class="cov-label-wrap"><span class="dot" style="background:' + color + '"></span><span class="cov-label">' + escapeHtml(label) + '</span></span>' +
+      '<span class="cov-count">' + spotted + '/' + total + '</span>' +
+    '</div>' +
+    '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+  '</div>';
+}
+
+function renderStats() {
+  const root = document.getElementById("statsRoot");
+  if (!root) return;
+  const s = computeStats();
+  const flightStats = computeFlightStats(s.recentTails);
+  const badges = computeAchievements(s, flightStats);
+  const unlockedCount = badges.filter(function (b) { return b.unlocked; }).length;
+
+  const badgesHtml = '<div class="badge-grid">' + badges.map(function (b) {
+    return '<div class="badge ' + (b.unlocked ? "unlocked" : "") + '">' +
+      '<div class="badge-icon">' + badgeIcon(b.icon) + '</div>' +
+      '<div class="badge-body">' +
+        '<div class="badge-head"><span class="badge-title">' + escapeHtml(b.title) + '</span>' +
+        '<span class="badge-state ' + (b.unlocked ? "" : "locked-state") + '">' + (b.unlocked ? "달성" : "진행") + '</span></div>' +
+        '<div class="badge-desc">' + escapeHtml(b.desc) + '</div>' +
+        '<div class="badge-progress">' + escapeHtml(b.progress) + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("") + '</div>';
+
+  const circlePct = flightStats.totalKm > 0 ? Math.min(100, (flightStats.totalKm / 40075) * 100) : 0;
+  const distanceHtml = '<div class="card distance-card">' +
+    '<div>' +
+      '<div class="distance-num">' + flightStats.totalKm.toLocaleString() + ' <span class="distance-unit">km</span></div>' +
+      '<div class="distance-sub">HL 기록의 노선 공항 코드 기준 편도 대권거리 합산 (근사치)</div>' +
+    '</div>' +
+    (flightStats.totalKm > 0
+      ? '<div class="bar-track"><div class="bar-fill" style="width:' + circlePct.toFixed(1) + '%"></div></div>' +
+        '<div class="runway-meta"><span>지구 둘레(40,075km)의 약 ' + circlePct.toFixed(1) + '%</span><span class="mono">EST. DISTANCE</span></div>'
+      : '<div class="empty-line">노선(예: KE001 ICN→NRT)에 공항 코드가 들어간 HL 기록이 생기면 누적 거리를 계산해요.</div>') +
+  '</div>';
+
+  let airportsHtml;
+  if (flightStats.topAirports.length) {
+    const maxCount = flightStats.topAirports[0].count || 1;
+    airportsHtml = '<div class="card list-card">' + flightStats.topAirports.slice(0, 8).map(function (ap, i) {
+      const pct = Math.round((ap.count / maxCount) * 100);
+      return '<div class="rank-row">' +
+        '<div class="rank-num">' + (i + 1) + '</div>' +
+        '<div class="rank-main">' +
+          '<div class="rank-label">' + escapeHtml(ap.code) + ' · ' + escapeHtml(ap.name) + '</div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>' +
+        '<div class="rank-count">' + ap.count + '회</div>' +
+      '</div>';
+    }).join("") + '</div>';
+  } else {
+    airportsHtml = '<div class="card"><div class="empty-line">아직 공항 코드가 있는 노선 기록이 없어요.</div></div>';
+  }
+
+  let routesHtml;
+  if (flightStats.routes.length) {
+    routesHtml = '<div class="card list-card">' + flightStats.routes.map(function (r) {
+      return '<div class="route-item">' +
+        '<div><div class="route-codes">' + escapeHtml(r.codes.join(" → ")) + '</div>' +
+        '<div class="route-sub">' + escapeHtml(r.reg) + ' · ' + escapeHtml(r.aircraftName) + '</div></div>' +
+        '<div class="route-km">' + r.km.toLocaleString() + ' km</div>' +
+      '</div>';
+    }).join("") + '</div>';
+  } else {
+    routesHtml = '<div class="card"><div class="empty-line">노선 기록이 없어요.</div></div>';
+  }
+
+  const rarityRows = s.byRarity.map(function (b) {
+    const pct = b.total ? Math.round((b.spotted / b.total) * 100) : 0;
+    return '<div class="cov-row">' +
+      '<div class="cov-head">' +
+        '<span class="pill rar-' + b.rarity + '">' + escapeHtml(RARITY_LABELS[b.rarity]) + '</span>' +
+        '<span class="cov-count">' + b.spotted + '/' + b.total + '</span>' +
+      '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+    '</div>';
+  }).join("");
+
+  const makerRows = s.byMaker.map(function (b) {
+    return coverageRow(b.key, b.spotted, b.total, getMakerColor(b.key));
+  }).join("");
+
+  const airlineRows = s.byAirline.length
+    ? s.byAirline.map(function (b) { return coverageRow(b.key, b.spotted, b.total, "var(--accent)"); }).join("")
+    : '<div class="empty-line">등록된 항공사가 없어요.</div>';
+
+  let timelineHtml;
+  if (s.recentTails.length) {
+    timelineHtml = '<div class="timeline">' + s.recentTails.map(function (it) {
+      const t = it.tail;
+      const label = tailLabel(t);
+      const kind = KIND_LABELS[t.kind] || "";
+      const tags = tailTags(t).filter(function (g) { return g !== t.date; });
+      return '<button class="timeline-item" type="button" data-open-plane="' + escapeHtml(it.aircraftId) + '" aria-label="' + escapeHtml(label) + ' ' + escapeHtml(it.aircraftName) + ' 상세 보기">' +
+        '<span class="timeline-dot" aria-hidden="true"></span>' +
+        '<span class="timeline-body">' +
+          '<span class="timeline-top">' +
+            '<span class="timeline-reg">' + escapeHtml(label) + '</span>' +
+            (kind ? '<span class="pill kind-' + escapeHtml(t.kind) + '">' + escapeHtml(kind) + '</span>' : "") +
+            (t.date ? '<span class="timeline-date">' + escapeHtml(t.date) + '</span>' : "") +
+          '</span>' +
+          '<span class="timeline-plane">' + escapeHtml(it.aircraftName) + ' · ' + escapeHtml(it.aircraftIcao) + '</span>' +
+          (tags.length ? '<span class="log-tags timeline-tags">' + tags.map(function (g) { return '<span class="log-tag">' + escapeHtml(g) + '</span>'; }).join("") + '</span>' : "") +
+          (t.note ? '<span class="timeline-note">' + escapeHtml(t.note) + '</span>' : "") +
+        '</span>' +
+      '</button>';
+    }).join("") + '</div>';
+  } else {
+    timelineHtml = '<div class="empty-box">' +
+      '<div class="empty-title">아직 로그북 기록이 없어요</div>' +
+      '<div class="empty-text">기종 상세 화면에서 내가 본 기체의 HL 번호·편명을 남겨 보세요.</div>' +
+    '</div>';
+  }
+
+  root.innerHTML = '' +
+    '<header class="page-head"><div class="head-text">' +
+      '<h1 class="page-title">내 스포팅 로그</h1>' +
+      '<p class="page-sub">희귀도 · 제조사 · 항공사별 수집 현황과 최근 등록부호</p>' +
+    '</div></header>' +
+
+    '<div class="card summary-card">' +
+      '<div class="summary-top">' +
+        '<div>' +
+          '<div class="summary-pct">' + s.pct + '%</div>' +
+          '<div class="summary-label">도감 수집률 (목격 기준)</div>' +
+        '</div>' +
+        '<div class="summary-right">' +
+          '<div class="summary-fraction">' + s.spotted + '/' + s.total + '</div>' +
+          '<div class="summary-fraction-label">기종</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bar-track lg"><div class="bar-fill" style="width:' + s.pct + '%"></div></div>' +
+      '<div class="mini-stats">' +
+        '<div class="mini-stat"><div class="mini-num spotted">' + s.spotted + '</div><div class="mini-label">목격함</div></div>' +
+        '<div class="mini-stat"><div class="mini-num flown">' + s.flown + '</div><div class="mini-label">탑승함</div></div>' +
+        '<div class="mini-stat"><div class="mini-num accent">' + s.tails + '</div><div class="mini-label">등록부호</div></div>' +
+      '</div>' +
+    '</div>' +
+
+    '<h3 class="section-title">도전과제 · 배지 (' + unlockedCount + '/' + badges.length + ')</h3>' +
+    badgesHtml +
+
+    '<h3 class="section-title">누적 추정 비행거리</h3>' +
+    distanceHtml +
+
+    '<h3 class="section-title">자주 간 공항</h3>' +
+    airportsHtml +
+
+    '<h3 class="section-title">노선별 거리</h3>' +
+    routesHtml +
+
+    '<h3 class="section-title">희귀도별 수집</h3>' +
+    '<div class="card list-card">' + rarityRows + '</div>' +
+
+    '<h3 class="section-title">제조사별 수집</h3>' +
+    '<div class="card list-card">' + makerRows + '</div>' +
+
+    '<h3 class="section-title">항공사별 수집</h3>' +
+    '<div class="card list-card">' + airlineRows + '</div>' +
+
+    '<h3 class="section-title">최근 로그북 (' + s.recentTails.length + ')</h3>' +
+    timelineHtml;
+}
+
+/* ================= 설정 탭 ================= */
+
+function buildExportObject() {
+  const all = getAllAircraft();
+  const progress = {};
+  all.forEach(function (ac) {
+    const flown = getFlag(ac, "flown");
+    const spotted = getFlag(ac, "spotted") || flown;
+    const tails = getTails(ac).map(function (t) { return Object.assign({}, t); });
+    progress[ac.id] = { spotted: spotted, flown: flown, tails: tails };
+  });
+  return {
+    app: "TailLog",
+    schema: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      progress: progress,
+      custom: getCustomAircraft(),
+      pro: { isPro: false, plan: null }
+    }
+  };
+}
+
+function buildExportJson() {
+  return JSON.stringify(buildExportObject(), null, 2);
+}
+
+function todayStamp() {
+  const d = new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function renderSettings() {
+  const root = document.getElementById("settingsRoot");
+  if (!root) return;
+  const stats = computeStats();
+  const json = buildExportJson();
+  const dataUrl = "data:application/json;charset=utf-8," + encodeURIComponent(json);
+  const csv = buildCsv();
+  const csvUrl = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+  const dateStamp = todayStamp();
+
+  let importHtml;
+  if (settingsState.importPending) {
+    importHtml = '<div class="confirm-box">' +
+      '<div class="confirm-title">백업을 불러올까요?</div>' +
+      '<div class="confirm-text">현재 기록이 이 백업 내용으로 바뀌어요. 되돌릴 수 없어요.</div>' +
+      '<div class="confirm-actions">' +
+        '<button class="btn secondary" type="button" data-act="import-cancel">취소</button>' +
+        '<button class="btn primary" type="button" data-act="import-confirm">덮어쓰기</button>' +
+      '</div>' +
+    '</div>';
+  } else {
+    importHtml = '<label class="field-wrap"><span class="field-label">백업 JSON 붙여넣기</span>' +
+      '<textarea class="field" id="importBox" rows="3" spellcheck="false" autocomplete="off" placeholder=\'{"app":"TailLog", ...} 형식의 백업 JSON을 붙여넣으세요\'>' + escapeHtml(settingsState.importText) + '</textarea>' +
+    '</label>' +
+    (settingsState.importError ? '<div class="form-error" id="importErrorBox" role="alert">' + escapeHtml(settingsState.importError) + '</div>' : "") +
+    '<div class="btn-row">' +
+      '<button class="btn secondary" type="button" data-act="import-paste">클립보드에서 붙여넣기</button>' +
+      '<button class="btn primary" type="button" data-act="import-parse">불러오기</button>' +
+    '</div>';
+  }
+
+  let resetHtml;
+  if (settingsState.resetConfirm) {
+    resetHtml = '<div class="confirm-box danger">' +
+      '<div class="confirm-title">전체 초기화</div>' +
+      '<div class="confirm-text">목격·탑승 기록, 등록부호, 직접 추가한 기종이 모두 삭제돼요. 이 작업은 되돌릴 수 없어요. (처음 상태의 기본 탑승 기록 3건은 다시 표시돼요)</div>' +
+      '<div class="confirm-actions">' +
+        '<button class="btn secondary" type="button" data-act="reset-cancel">취소</button>' +
+        '<button class="btn danger-solid" type="button" data-act="reset-confirm">초기화</button>' +
+      '</div>' +
+    '</div>';
+  } else {
+    resetHtml = '<button class="btn danger full" type="button" data-act="reset-ask">전체 초기화</button>';
+  }
+
+  root.innerHTML = '' +
+    '<header class="page-head"><div class="head-text">' +
+      '<h1 class="page-title">설정</h1>' +
+      '<p class="page-sub">백업 · 복원 · 초기화</p>' +
+    '</div></header>' +
+
+    '<div class="card info-card">' +
+      '<div class="info-title">테일로그 <span class="info-badge">개인용</span></div>' +
+      '<div class="info-text">내 항공기 도감 미니앱이에요. 모든 기록은 이 기기 안에만 저장되고, 인터넷으로 나가지 않아요.</div>' +
+      '<div class="info-stats">' +
+        '<span>기종 <strong>' + stats.total + '</strong></span>' +
+        '<span>목격 <strong>' + stats.spotted + '</strong></span>' +
+        '<span>탑승 <strong>' + stats.flown + '</strong></span>' +
+        '<span>등록부호 <strong>' + stats.tails + '</strong></span>' +
+      '</div>' +
+    '</div>' +
+
+    '<h3 class="section-title">데이터 관리</h3>' +
+    '<div class="card list-card settings-card">' +
+
+      '<div class="setting-block">' +
+        '<div class="setting-title">JSON 백업 내보내기</div>' +
+        '<div class="setting-desc">로그북(등록부호·편명·게이트·활주로·시각·좌석·메모)과 목격·탑승·커스텀 기종 전체를 JSON으로 내보내요. 클립보드에 복사하거나 파일로 저장할 수 있어요.</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn primary" type="button" data-act="copy-backup">백업 JSON 복사</button>' +
+          '<a class="btn secondary" href="' + dataUrl + '" download="taillog-backup-' + dateStamp + '.json">파일로 저장</a>' +
+        '</div>' +
+        '<details class="backup-details">' +
+          '<summary>백업 JSON 미리보기 (직접 복사용)</summary>' +
+          '<textarea class="field mono-area" id="backupPreview" rows="5" readonly spellcheck="false">' + escapeHtml(json) + '</textarea>' +
+        '</details>' +
+      '</div>' +
+
+      '<div class="setting-block">' +
+        '<div class="setting-title">CSV 내보내기 (엑셀용)</div>' +
+        '<div class="setting-desc">내 로그북 기록 전체를 CSV 파일로 저장해요. 기종명·ICAO·등록부호·구간·게이트·활주로·시각·비행시간·좌석·메모 등 모든 컬럼이 들어가요.</div>' +
+        '<div class="btn-row">' +
+          '<a class="btn secondary" href="' + csvUrl + '" download="taillog-logbook-' + dateStamp + '.csv">CSV 파일로 저장</a>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="setting-block">' +
+        '<div class="setting-title">JSON 복원 붙여넣기</div>' +
+        '<div class="setting-desc">‘백업 JSON 복사’로 내보낸 텍스트를 붙여넣고 ‘불러오기’를 누르세요. 불러오면 현재 기록이 백업 내용으로 바뀌어요.</div>' +
+        importHtml +
+      '</div>' +
+
+      '<div class="setting-block">' +
+        '<div class="setting-title danger-title">전체 초기화</div>' +
+        '<div class="setting-desc">모든 기록과 직접 추가한 기종을 삭제해요. 되돌릴 수 없어요.</div>' +
+        resetHtml +
+      '</div>' +
+
+    '</div>' +
+
+    '<p class="footnote">테일로그 미니앱 · 오프라인 로컬 저장 · 계정 없음 · 추적 없음</p>';
+}
+
+/* ================= 백업 · 복원 · 초기화 동작 ================= */
+
+function parseBackup(text) {
+  const trimmed = String(text || "").trim();
+  if (!trimmed) return { ok: false, error: "불러올 JSON 텍스트가 비어 있어요." };
+  let parsed;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch (e) {
+    return { ok: false, error: "JSON 형식이 올바르지 않아요. 복사한 텍스트 전체를 붙여넣었는지 확인해 주세요." };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false, error: "테일로그 백업 데이터가 아니에요." };
+  }
+  const source = (parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) ? parsed.data : parsed;
+  const hasProgress = source.progress && typeof source.progress === "object" && !Array.isArray(source.progress);
+  const hasCustom = Array.isArray(source.custom);
+  if (!hasProgress && !hasCustom) {
+    return { ok: false, error: "progress 또는 custom 항목을 찾을 수 없어요. 테일로그에서 내보낸 JSON인지 확인해 주세요." };
+  }
+  const progress = {};
+  if (hasProgress) {
+    Object.keys(source.progress).forEach(function (id) {
+      const v = source.progress[id];
+      if (!v || typeof v !== "object") return;
+      const flown = v.flown === true;
+      const spotted = v.spotted === true || flown;
+      progress[id] = { spotted: spotted, flown: flown, tails: normalizeTails(v.tails) };
+    });
+  }
+  const custom = (hasCustom ? source.custom : []).map(function (raw, idx) {
+    return normalizeCustom(raw, idx);
+  }).filter(Boolean);
+  return { ok: true, data: { progress: progress, custom: custom } };
+}
+
+function applyImport(data) {
+  lsRemovePrefix(LS_PREFIX);
+  if (data.custom && data.custom.length) {
+    writeJson(K("custom_list"), data.custom);
+  }
+  const progress = data.progress || {};
+  const ids = {};
+  BASE_AIRCRAFT.forEach(function (a) { ids[a.id] = true; });
+  (data.custom || []).forEach(function (c) { ids[c.id] = true; });
+
+  Object.keys(ids).forEach(function (id) {
+    const p = progress[id];
+    if (p) {
+      lsSet(K("flag:" + id + ":spotted"), p.spotted ? "1" : "0");
+      lsSet(K("flag:" + id + ":flown"), p.flown ? "1" : "0");
+      writeJson(K("tails:" + id), p.tails || []);
+    } else if (DEFAULT_LOG[id]) {
+      lsSet(K("flag:" + id + ":spotted"), "0");
+      lsSet(K("flag:" + id + ":flown"), "0");
+      writeJson(K("tails:" + id), []);
+    }
+  });
+}
+
+function copyBackup() {
+  buildExportJson();
+  const ta = document.getElementById("backupPreview");
+  if (ta) {
+    const det = ta.closest("details");
+    if (det) det.open = true;
+    ta.focus();
+    ta.select();
+    if (ta.setSelectionRange) ta.setSelectionRange(0, ta.value.length);
+  }
+  toast("미리보기를 열었어요. 길게 눌러 복사해 주세요");
+}
+
+function pasteImport() {
+  const ta = document.getElementById("importText");
+  if (ta) ta.focus();
+  settingsState.importError = "아래 칸을 길게 눌러 백업 JSON을 붙여넣어 주세요.";
+  renderSettings();
+}
+
+function parseImportClick() {
+  const res = parseBackup(settingsState.importText);
+  if (!res.ok) {
+    settingsState.importError = res.error;
+    settingsState.importPending = null;
+    renderSettings();
+    return;
+  }
+  settingsState.importError = "";
+  settingsState.importPending = res.data;
+  renderSettings();
+}
+
+function onSettingsClick(e) {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === "copy-backup") {
+    copyBackup();
+  } else if (act === "import-paste") {
+    pasteImport();
+  } else if (act === "import-parse") {
+    parseImportClick();
+  } else if (act === "import-cancel") {
+    settingsState.importPending = null;
+    renderSettings();
+  } else if (act === "import-confirm") {
+    const pending = settingsState.importPending;
+    if (pending) applyImport(pending);
+    settingsState.importPending = null;
+    settingsState.importText = "";
+    settingsState.importError = "";
+    renderDex();
+    renderStats();
+    renderSettings();
+    toast("백업 데이터를 불러왔어요");
+  } else if (act === "reset-ask") {
+    settingsState.resetConfirm = true;
+    renderSettings();
+  } else if (act === "reset-cancel") {
+    settingsState.resetConfirm = false;
+    renderSettings();
+  } else if (act === "reset-confirm") {
+    lsRemovePrefix(LS_PREFIX);
+    settingsState.resetConfirm = false;
+    settingsState.importPending = null;
+    settingsState.importText = "";
+    settingsState.importError = "";
+    renderDex();
+    renderStats();
+    renderSettings();
+    toast("저장된 기록을 초기화했어요");
+  }
+}
+
+/* ================= 탭 ================= */
+
+function setTab(tab) {
+  if (["dex", "compare", "stats", "settings"].indexOf(tab) < 0) tab = "dex";
+  activeTab = tab;
+  try { sessionStorage.setItem("taillog_tab", tab); } catch (e) {}
+  ["dex", "compare", "stats", "settings"].forEach(function (t) {
+    document.getElementById("panel-" + t).hidden = (t !== tab);
+  });
+  document.querySelectorAll(".tab-btn").forEach(function (b) {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  if (tab === "compare") { renderCompare(); renderQuiz(); }
+  if (tab === "stats") renderStats();
+  if (tab === "settings") renderSettings();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+/* ================= 이벤트 연결 ================= */
+
+function bindEvents() {
+  document.getElementById("openAddBtn").addEventListener("click", openAdd);
+  document.getElementById("closeAddBtn").addEventListener("click", closeAdd);
+  document.getElementById("addBackdrop").addEventListener("click", function (e) {
+    if (e.target.id === "addBackdrop") closeAdd();
+  });
+  document.querySelectorAll("[data-add-cat]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      addCategory = b.dataset.addCat;
+      syncAddCategory();
+      const err = document.getElementById("addFormError");
+      if (err) err.hidden = true;
+    });
+  });
+  document.getElementById("addForm").addEventListener("submit", handleAddSubmit);
+
+  const grid = document.getElementById("grid");
+  grid.addEventListener("click", function (e) {
+    const card = e.target.closest(".plane-card");
+    if (!card) return;
+    const id = card.dataset.id;
+    const plane = getAllAircraft().find(function (x) { return x.id === id; });
+    if (!plane) return;
+    const favBtn = e.target.closest("[data-fav]");
+    if (favBtn) {
+      e.stopPropagation();
+      toggleFav(plane);
+      return;
+    }
+    const actionBtn = e.target.closest("[data-action]");
+    if (actionBtn) {
+      e.stopPropagation();
+      toggleFlag(plane, actionBtn.dataset.action);
+      return;
+    }
+    openDetail(id);
+  });
+  grid.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".plane-card");
+    if (!card || e.target !== card) return;
+    e.preventDefault();
+    openDetail(card.dataset.id);
+  });
+
+  const searchInput = document.getElementById("searchInput");
+  searchInput.addEventListener("input", function (e) {
+    searchQuery = e.target.value;
+    renderDex();
+  });
+  document.getElementById("searchClear").addEventListener("click", function () {
+    searchQuery = "";
+    searchInput.value = "";
+    renderDex();
+  });
+  document.getElementById("filterRow").addEventListener("click", function (e) {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    activeFilter = chip.dataset.filter;
+    renderDex();
+  });
+  document.getElementById("resetFilters").addEventListener("click", function () {
+    activeFilter = "all";
+    searchQuery = "";
+    searchInput.value = "";
+    renderDex();
+  });
+
+  const sortSelect = document.getElementById("sortSelect");
+  sortSelect.addEventListener("change", function (e) {
+    sortMode = e.target.value;
+    if (SORT_LABELS[sortMode] === undefined) sortMode = "default";
+    try { sessionStorage.setItem("taillog_sort", sortMode); } catch (err) {}
+    renderDex();
+  });
+
+  document.getElementById("detailBackdrop").addEventListener("click", function (e) {
+    if (e.target.id === "detailBackdrop") closeDetail();
+  });
+
+  const compareRoot = document.getElementById("compareRoot");
+  compareRoot.addEventListener("change", function (e) {
+    if (!e.target) return;
+    if (e.target.id === "compareA") {
+      compareA = e.target.value;
+      try { sessionStorage.setItem("taillog_cmp_a", compareA); } catch (err) {}
+      renderCompare();
+    } else if (e.target.id === "compareB") {
+      compareB = e.target.value;
+      try { sessionStorage.setItem("taillog_cmp_b", compareB); } catch (err) {}
+      renderCompare();
+    }
+  });
+  compareRoot.addEventListener("click", function (e) {
+    if (e.target.closest("#compareSwap")) {
+      const tmp = compareA;
+      compareA = compareB;
+      compareB = tmp;
+      try {
+        sessionStorage.setItem("taillog_cmp_a", compareA);
+        sessionStorage.setItem("taillog_cmp_b", compareB);
+      } catch (err) {}
+      renderCompare();
+    }
+  });
+
+  const quizRoot = document.getElementById("quizRoot");
+  quizRoot.addEventListener("click", function (e) {
+    const modeBtn = e.target.closest("[data-quiz-mode]");
+    if (modeBtn) {
+      quizMode = modeBtn.dataset.quizMode;
+      quiz = buildQuizQuestion();
+      quizSelected = null;
+      renderQuiz();
+      return;
+    }
+    if (e.target.closest("#quizNextBtn")) {
+      quiz = buildQuizQuestion();
+      quizSelected = null;
+      renderQuiz();
+      return;
+    }
+    const choiceBtn = e.target.closest("[data-quiz-choice]");
+    if (choiceBtn && quizSelected === null && quiz) {
+      const cid = choiceBtn.dataset.quizChoice;
+      quizSelected = cid;
+      let streak = getQuizStreak();
+      if (cid === quiz.answerId) streak += 1;
+      else streak = 0;
+      lsSet(K("quiz_streak"), String(streak));
+      const high = getQuizHigh();
+      if (streak > high) lsSet(K("quiz_high"), String(streak));
+      renderQuiz();
+      renderStats();
+    }
+  });
+
+  document.getElementById("statsRoot").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-open-plane]");
+    if (!btn) return;
+    openDetail(btn.dataset.openPlane);
+  });
+
+  const settingsRoot = document.getElementById("settingsRoot");
+  settingsRoot.addEventListener("click", onSettingsClick);
+  settingsRoot.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "importBox") {
+      settingsState.importText = e.target.value;
+      if (settingsState.importError) {
+        settingsState.importError = "";
+        const errBox = document.getElementById("importErrorBox");
+        if (errBox) errBox.hidden = true;
+      }
+    }
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { setTab(btn.dataset.tab); });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (document.getElementById("detailBackdrop").classList.contains("open")) {
+      closeDetail();
+    } else if (document.getElementById("addBackdrop").classList.contains("open")) {
+      closeAdd();
+    }
+  });
+}
+
+/* ================= 초기화 ================= */
+
+(function init() {
+  let savedTab = "dex";
+  try {
+    savedTab = sessionStorage.getItem("taillog_tab") || "dex";
+    const savedSort = sessionStorage.getItem("taillog_sort");
+    if (savedSort && SORT_LABELS[savedSort] !== undefined) sortMode = savedSort;
+    const cmpA = sessionStorage.getItem("taillog_cmp_a");
+    const cmpB = sessionStorage.getItem("taillog_cmp_b");
+    if (cmpA) compareA = cmpA;
+    if (cmpB) compareB = cmpB;
+  } catch (e) {}
+  renderFilterChips();
+  bindEvents();
+  renderDex();
+  renderStats();
+  renderSettings();
+  setTab(savedTab);
+})();
+</script>
+<script>
+/* Service Worker 등록 — 오프라인(홈 화면 앱) 캐시 */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
