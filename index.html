@@ -1316,79 +1316,6 @@ textarea.field { resize: vertical; min-height: 84px; }
 .cmp-row-k { font-size: 11px; font-weight: 700; color: var(--ink-muted); padding-top: 2px; }
 .cmp-row-v { font-size: 12.5px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; min-width: 0; }
 
-/* ---------- Quiz ---------- */
-.quiz-card { display: grid; gap: 10px; }
-.quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.quiz-score { display: flex; gap: 12px; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); align-items: baseline; }
-.quiz-score strong { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 22px; color: var(--ink); font-weight: 700; }
-.quiz-modes { margin: 0; }
-.quiz-prompt { display: grid; gap: 8px; }
-.quiz-sil { height: 96px; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 8px 14px; }
-.quiz-sil svg { width: 100%; height: 100%; max-width: 300px; display: block; }
-.quiz-tip { border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--line); padding: 14px; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--ink); }
-.quiz-question { font-size: 13.5px; font-weight: 800; color: var(--ink); text-align: center; }
-.quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-@media (max-width: 360px) { .quiz-choices { grid-template-columns: 1fr; } }
-.quiz-choice {
-  min-height: 48px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 1.5px solid var(--line-strong);
-  background: var(--surface-alt);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.25;
-  cursor: pointer;
-  transition: transform 0.1s, border-color 0.14s, background 0.14s;
-  overflow-wrap: anywhere;
-}
-.quiz-choice:active { transform: scale(0.97); }
-.quiz-choice.correct { background: var(--spotted-soft); border-color: var(--spotted); color: var(--spotted); }
-.quiz-choice.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
-.quiz-choice.dim { opacity: 0.55; }
-.quiz-choice:disabled { cursor: default; }
-.quiz-feedback { font-size: 12.5px; font-weight: 700; line-height: 1.45; padding: 9px 10px; border-radius: 10px; }
-.quiz-feedback.ok { background: var(--spotted-soft); color: var(--spotted); border: 1px solid var(--spotted-border); }
-.quiz-feedback.no { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
-.quiz-feedback.hint { background: var(--surface-alt); color: var(--ink-muted); }
-
-/* ---------- Badges ---------- */
-.badge-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-@media (min-width: 600px) { .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.badge {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 12px;
-  box-shadow: var(--shadow);
-  min-width: 0;
-}
-.badge.unlocked { border-color: var(--accent); }
-.badge-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: var(--surface-alt);
-  color: var(--ink-muted);
-}
-.badge.unlocked .badge-icon { background: var(--accent-soft); color: var(--accent); }
-.badge-glyph { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 24px; font-weight: 700; line-height: 1; }
-.badge-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.badge-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.badge-title { font-size: 13px; font-weight: 800; color: var(--ink); }
-.badge-state { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
-.badge-state.locked-state { background: var(--surface-alt); color: var(--ink-muted); }
-.badge-desc { font-size: 11.5px; line-height: 1.4; color: var(--ink-muted); }
-.badge-progress { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
-
 /* ---------- Distance & airports ---------- */
 .distance-card { display: grid; gap: 10px; }
 .distance-num { font-family: "Barlow Condensed", "Pretendard", sans-serif; font-size: 42px; font-weight: 700; line-height: 1; color: var(--ink); }
@@ -1477,13 +1404,6 @@ textarea.field { resize: vertical; min-height: 84px; }
 .timeline-top .timeline-date { margin-left: auto; padding-top: 0; }
 .timeline-tags { margin-top: 4px; }
 .timeline-note { font-size: 12px; line-height: 1.4; color: var(--ink-muted); margin-top: 4px; overflow-wrap: anywhere; }
-.quiz-choice-icao {
-  font-family: "JetBrains Mono", "Pretendard", monospace;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ink-muted);
-  margin-left: 3px;
-}
 
 /* ---------- Toast ---------- */
 .toast {
@@ -1592,16 +1512,15 @@ textarea.field { resize: vertical; min-height: 84px; }
     <main class="grid" id="grid"></main>
   </section>
 
-  <!-- ================= 비교·퀴즈 탭 ================= -->
-  <section class="panel" id="panel-compare" role="tabpanel" aria-label="비교·퀴즈" hidden>
+  <!-- ================= 비교 탭 ================= -->
+  <section class="panel" id="panel-compare" role="tabpanel" aria-label="비교" hidden>
     <header class="page-head">
       <div class="head-text">
-        <h1 class="page-title">비교 · 퀴즈</h1>
-        <p class="page-sub">두 기종 나란히 비교 · 실루엣과 구별 포인트 퀴즈</p>
+        <h1 class="page-title">기종 비교</h1>
+        <p class="page-sub">두 기종을 나란히 놓고 실루엣 · 제원 · 항공사 대조</p>
       </div>
     </header>
     <div id="compareRoot"></div>
-    <div id="quizRoot"></div>
   </section>
 
   <!-- ================= 내 로그·통계 탭 ================= -->
@@ -1875,7 +1794,7 @@ textarea.field { resize: vertical; min-height: 84px; }
         <path d="M16 21l4-4-4-4"></path>
         <path d="M20 17H4"></path>
       </svg>
-      <span>비교·퀴즈</span>
+      <span>비교</span>
     </button>
     <button class="tab-btn" data-tab="stats" type="button" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2616,21 +2535,13 @@ function setTails(plane, tails) {
   writeJson(K("tails:" + plane.id), normalizeTails(tails));
 }
 
-/* 즐겨찾기 · 빠른 메모 · 퀴즈 기록 — 항목별 키 분리 */
+/* 즐겨찾기 · 빠른 메모 — 항목별 키 분리 */
 function getFav(plane) { return lsGet(K("fav:" + plane.id)) === "1"; }
 function setFav(plane, val) { lsSet(K("fav:" + plane.id), val ? "1" : "0"); }
 function getNote(plane) { return lsGet(K("note:" + plane.id)) || ""; }
 function setNote(plane, text) {
   const t = String(text || "").trim();
   if (t) lsSet(K("note:" + plane.id), t); else lsRemove(K("note:" + plane.id));
-}
-function getQuizStreak() {
-  const n = parseInt(lsGet(K("quiz_streak")), 10);
-  return isFinite(n) && n > 0 ? n : 0;
-}
-function getQuizHigh() {
-  const n = parseInt(lsGet(K("quiz_high")), 10);
-  return isFinite(n) && n > 0 ? n : 0;
 }
 
 /* ================= 실루엣 SVG (20종) ================= */
@@ -2872,9 +2783,6 @@ let addCategory = "wide";
 let activeTab = "dex";
 let compareA = "a388";
 let compareB = "a359";
-let quizMode = "mix";
-let quiz = null;
-let quizSelected = null;
 
 const settingsState = {
   importText: "",
@@ -4508,211 +4416,6 @@ function renderCompare() {
     '</div>';
 }
 
-/* ================= 실루엣 · 구별 포인트 퀴즈 ================= */
-
-function shuffleArr(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-  }
-  return arr;
-}
-
-/** 기종명·ICAO에서 모델 코드 토큰(예: A350, 787-9, 737)을 추출한다. */
-function modelTokens(ac) {
-  const set = {};
-  const src = String(ac.name || "") + " " + String(ac.icao || "");
-  const re = /\b[A-Z]{1,4}\d{2,3}(?:-\d+)?|\b\d{3}(?:-\d+)?/g;
-  let m;
-  while ((m = re.exec(src))) {
-    const tok = m[0].toUpperCase();
-    set[tok] = true;
-    const dash = tok.indexOf("-");
-    if (dash > 0) set[tok.slice(0, dash)] = true;
-  }
-  return set;
-}
-
-/** 다른 기종의 모델명이 드러나지 않는 구별 포인트만 골라낸다. */
-function validHintTips(ac, all) {
-  const targetTokens = modelTokens(ac);
-  const banned = {};
-  all.forEach(function (other) {
-    if (other.id === ac.id) return;
-    const ot = modelTokens(other);
-    Object.keys(ot).forEach(function (k) { if (!targetTokens[k]) banned[k] = true; });
-  });
-  const bannedList = Object.keys(banned);
-  return (ac.tips || []).filter(function (tip) {
-    const up = String(tip).toUpperCase();
-    return !bannedList.some(function (tok) { return up.indexOf(tok) >= 0; });
-  });
-}
-
-function buildQuizQuestion() {
-  const all = getAllAircraft();
-  if (all.length < 4) return null;
-  let type = quizMode;
-  if (type === "mix") type = Math.random() < 0.5 ? "silhouette" : "hint";
-  const pool = shuffleArr(all.slice());
-  let answer = null, tipText = null;
-  if (type === "hint") {
-    for (let i = 0; i < pool.length; i++) {
-      const tips = validHintTips(pool[i], all);
-      if (!tips.length) continue;
-      answer = pool[i];
-      tipText = tips[Math.floor(Math.random() * tips.length)];
-      break;
-    }
-    if (!answer) { type = "silhouette"; answer = pool[0]; tipText = null; }
-  } else {
-    answer = pool[0];
-  }
-  const others = shuffleArr(all.filter(function (x) { return x.id !== answer.id; }));
-  const choices = shuffleArr([answer.id].concat(others.slice(0, 3).map(function (x) { return x.id; })));
-  return { type: type, answerId: answer.id, choices: choices, tipText: tipText };
-}
-
-function renderQuiz() {
-  const root = document.getElementById("quizRoot");
-  if (!root) return;
-  const all = getAllAircraft();
-  if (!quiz) quiz = buildQuizQuestion();
-  if (!quiz) {
-    root.innerHTML = '<h3 class="section-title">실루엣 · 구별 포인트 퀴즈</h3><div class="card"><div class="empty-line">퀴즈를 만들 기종이 부족해요.</div></div>';
-    return;
-  }
-  const streak = getQuizStreak();
-  const high = getQuizHigh();
-  const answer = all.find(function (x) { return x.id === quiz.answerId; }) || { name: "", icao: "", sil: "a350" };
-  const modes = [
-    { key: "mix", label: "섞어서" },
-    { key: "silhouette", label: "실루엣" },
-    { key: "hint", label: "힌트" }
-  ];
-  const modeChips = modes.map(function (m) {
-    const on = quizMode === m.key;
-    return '<button class="chip ' + (on ? "active" : "") + '" type="button" data-quiz-mode="' + m.key + '" aria-pressed="' + (on ? "true" : "false") + '">' + m.label + '</button>';
-  }).join("");
-
-  let promptHtml;
-  if (quiz.type === "silhouette") {
-    promptHtml = '<div class="quiz-sil">' + svgSilhouette(answer.sil) + '</div>' +
-      '<div class="quiz-question">이 실루엣은 어느 기종일까요?</div>';
-  } else {
-    promptHtml = '<div class="quiz-tip">“' + escapeHtml(quiz.tipText || "") + '”</div>' +
-      '<div class="quiz-question">이 스포팅 구별 포인트가 말하는 기종은?</div>';
-  }
-
-  const answered = quizSelected !== null;
-  const choicesHtml = quiz.choices.map(function (cid) {
-    const c = all.find(function (x) { return x.id === cid; });
-    if (!c) return "";
-    let cls = "";
-    if (answered) {
-      if (cid === quiz.answerId) cls = "correct";
-      else if (cid === quizSelected) cls = "wrong";
-      else cls = "dim";
-    }
-    return '<button class="quiz-choice ' + cls + '" type="button" data-quiz-choice="' + escapeHtml(cid) + '"' + (answered ? ' disabled' : "") + '>' + escapeHtml(c.name) + ' <span class="quiz-choice-icao">' + escapeHtml(c.icao) + '</span></button>';
-  }).join("");
-
-  let feedbackHtml;
-  if (answered) {
-    const ok = quizSelected === quiz.answerId;
-    feedbackHtml = '<div class="quiz-feedback ' + (ok ? "ok" : "no") + '" role="status">' +
-      (ok ? "정답! " : "아쉽다! 정답은 ") + escapeHtml(answer.name) + ' (' + escapeHtml(answer.icao) + ')' +
-      '</div>';
-  } else {
-    feedbackHtml = '<div class="quiz-feedback hint">보기 중 하나를 골라 보세요.</div>';
-  }
-
-  root.innerHTML = '' +
-    '<h3 class="section-title">실루엣 · 구별 포인트 퀴즈</h3>' +
-    '<div class="card quiz-card">' +
-      '<div class="quiz-top">' +
-        '<div class="quiz-score">' +
-          '<span>연속 정답 <strong>' + streak + '</strong></span>' +
-          '<span>최고 <strong>' + high + '</strong></span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="chip-wrap quiz-modes" role="group" aria-label="퀴즈 종류">' + modeChips + '</div>' +
-      '<div class="quiz-prompt">' + promptHtml + '</div>' +
-      '<div class="quiz-choices">' + choicesHtml + '</div>' +
-      feedbackHtml +
-      '<button class="btn primary full" id="quizNextBtn" type="button">' + (answered ? "다음 문제" : "다른 문제 보기") + '</button>' +
-    '</div>';
-}
-
-/* ================= 도전과제 · 배지 ================= */
-
-function badgeIcon(key) {
-  if (key === "glyph-A") return '<span class="badge-glyph">A</span>';
-  if (key === "glyph-B") return '<span class="badge-glyph">B</span>';
-  const paths = {
-    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    plane: '<path d="M21 3L3 10.5l6.5 2.5L12 20l3.5-6.5L21 3z"/><path d="M10 16l5-5"/>',
-    crown: '<path d="M3 18h18"/><path d="M4 8l4.5 4L12 5l3.5 7L20 8l-2 9H6L4 8z"/>',
-    star: '<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7L12 3z"/>',
-    wide: '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1.2"/><circle cx="16" cy="12" r="1.2"/>',
-    narrow: '<rect x="7" y="5" width="10" height="14" rx="4"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="10" r="1"/>',
-    hash: '<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
-    box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
-    cap: '<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>',
-    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
-    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
-  };
-  return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[key] || paths.star) + '</svg>';
-}
-
-function computeAchievements(s, flightStats) {
-  const all = getAllAircraft();
-  const isSpotted = function (a) { return getFlag(a, "spotted") || getFlag(a, "flown"); };
-  const countSpotted = function (list) { return list.filter(isSpotted).length; };
-  const flownCount = all.filter(function (a) { return getFlag(a, "flown"); }).length;
-  const spottedCount = countSpotted(all);
-  const wide = all.filter(function (a) { return a.category === "wide"; });
-  const narrow = all.filter(function (a) { return a.category === "narrow"; });
-  const legendary = all.filter(function (a) { return a.rarity === "legendary"; });
-  const rarePlus = all.filter(function (a) { return a.rarity === "legendary" || a.rarity === "rare"; });
-  const airbus = all.filter(function (a) { return String(a.maker).toLowerCase().indexOf("airbus") >= 0; });
-  const boeing = all.filter(function (a) { return String(a.maker).toLowerCase().indexOf("boeing") >= 0; });
-  const cargo = all.filter(function (a) { return a.status === "cargo"; });
-  const trainer = all.find(function (a) { return a.id === "c172"; });
-  const trainerSpotted = !!(trainer && isSpotted(trainer));
-  const favCount = all.filter(getFav).length;
-  let regCount = 0;
-  all.forEach(function (a) {
-    getTails(a).forEach(function (t) { if (t.reg) regCount += 1; });
-  });
-  const quizHigh = getQuizHigh();
-  const dWide = countSpotted(wide), dNarrow = countSpotted(narrow);
-  const dLegend = countSpotted(legendary), dRare = countSpotted(rarePlus);
-  const dAirbus = countSpotted(airbus), dBoeing = countSpotted(boeing);
-  const dCargo = countSpotted(cargo);
-
-  const badges = [
-    { id: "first_spot", title: "첫 목격", desc: "기종을 1종 이상 목격했어요", icon: "eye", cur: Math.min(spottedCount, 1), goal: 1, progress: spottedCount + "종 목격" },
-    { id: "first_flown", title: "첫 탑승", desc: "기종을 1종 이상 탔어요", icon: "plane", cur: Math.min(flownCount, 1), goal: 1, progress: flownCount + "종 탑승" },
-    { id: "legend", title: "전설 수집가", desc: "전설 등급 기종 모두 목격", icon: "crown", cur: dLegend, goal: legendary.length, progress: dLegend + "/" + legendary.length },
-    { id: "rare5", title: "희귀 헌터", desc: "전설·희귀 기종 5종 이상 목격", icon: "star", cur: Math.min(dRare, 5), goal: 5, progress: dRare + "종" },
-    { id: "wide_master", title: "광동체 마스터", desc: "광동체 기종 모두 목격", icon: "wide", cur: dWide, goal: wide.length, progress: dWide + "/" + wide.length },
-    { id: "narrow_master", title: "협동체 마스터", desc: "협동체 기종 모두 목격", icon: "narrow", cur: dNarrow, goal: narrow.length, progress: dNarrow + "/" + narrow.length },
-    { id: "airbus", title: "에어버스 콜렉터", desc: "에어버스 기종 5종 이상 목격", icon: "glyph-A", cur: Math.min(dAirbus, 5), goal: 5, progress: dAirbus + "/" + airbus.length },
-    { id: "boeing", title: "보잉 콜렉터", desc: "보잉 기종 5종 이상 목격", icon: "glyph-B", cur: Math.min(dBoeing, 5), goal: 5, progress: dBoeing + "/" + boeing.length },
-    { id: "tails5", title: "등록부호 수집가", desc: "HL 등록부호 5개 이상 기록", icon: "hash", cur: Math.min(regCount, 5), goal: 5, progress: regCount + "개" },
-    { id: "cargo", title: "화물기 스포터", desc: "화물기 3종 모두 목격", icon: "box", cur: dCargo, goal: cargo.length, progress: dCargo + "/" + cargo.length },
-    { id: "trainer", title: "훈련기 조종사", desc: "Cessna 172S 목격 또는 탑승", icon: "cap", cur: trainerSpotted ? 1 : 0, goal: 1, progress: trainerSpotted ? "1/1" : "0/1" },
-    { id: "globe", title: "장거리 여행자", desc: "누적 추정 비행거리 10,000km 이상", icon: "globe", cur: Math.min(flightStats.totalKm, 10000), goal: 10000, progress: flightStats.totalKm.toLocaleString() + "km" },
-    { id: "quiz5", title: "퀴즈 달인", desc: "퀴즈 최고 연속 정답 5회 이상", icon: "target", cur: Math.min(quizHigh, 5), goal: 5, progress: "최고 " + quizHigh + "연속" },
-    { id: "fav3", title: "즐겨찾기 팬", desc: "즐겨찾기 기종 3종 이상", icon: "heart", cur: Math.min(favCount, 3), goal: 3, progress: favCount + "종" }
-  ];
-  return badges.map(function (b) {
-    return { id: b.id, title: b.title, desc: b.desc, icon: b.icon, progress: b.progress, unlocked: b.cur >= b.goal };
-  });
-}
-
 /* ================= CSV(엑셀용) 내보내기 ================= */
 
 function csvCell(v) {
@@ -4759,8 +4462,6 @@ function renderStats() {
   if (!root) return;
   const s = computeStats();
   const flightStats = computeFlightStats(s.recentTails);
-  const badges = computeAchievements(s, flightStats);
-  const unlockedCount = badges.filter(function (b) { return b.unlocked; }).length;
   const rides = getRideRecords();
   const ridesHtml = rides.length
     ? '<div class="rides-list">' + rides.map(rideCardHtml).join("") + '</div>'
@@ -4768,18 +4469,6 @@ function renderStats() {
         '<div class="empty-title">아직 탄 비행기 기록이 없어요</div>' +
         '<div class="empty-text">‘+ 탑승 기록 추가’로 날짜와 어디서 타고 어디서 내렸는지만 적어도 바로 남아요.</div>' +
       '</div>';
-
-  const badgesHtml = '<div class="badge-grid">' + badges.map(function (b) {
-    return '<div class="badge ' + (b.unlocked ? "unlocked" : "") + '">' +
-      '<div class="badge-icon">' + badgeIcon(b.icon) + '</div>' +
-      '<div class="badge-body">' +
-        '<div class="badge-head"><span class="badge-title">' + escapeHtml(b.title) + '</span>' +
-        '<span class="badge-state ' + (b.unlocked ? "" : "locked-state") + '">' + (b.unlocked ? "달성" : "진행") + '</span></div>' +
-        '<div class="badge-desc">' + escapeHtml(b.desc) + '</div>' +
-        '<div class="badge-progress">' + escapeHtml(b.progress) + '</div>' +
-      '</div>' +
-    '</div>';
-  }).join("") + '</div>';
 
   const circlePct = flightStats.totalKm > 0 ? Math.min(100, (flightStats.totalKm / 40075) * 100) : 0;
   const distanceHtml = '<div class="card distance-card">' +
@@ -4908,9 +4597,6 @@ function renderStats() {
         '<div class="mini-stat"><div class="mini-num accent">' + s.tails + '</div><div class="mini-label">등록부호</div></div>' +
       '</div>' +
     '</div>' +
-
-    '<h3 class="section-title">도전과제 · 배지 (' + unlockedCount + '/' + badges.length + ')</h3>' +
-    badgesHtml +
 
     '<h3 class="section-title">누적 추정 비행거리</h3>' +
     distanceHtml +
@@ -5219,7 +4905,7 @@ function setTab(tab) {
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  if (tab === "compare") { renderCompare(); renderQuiz(); }
+  if (tab === "compare") renderCompare();
   if (tab === "stats") renderStats();
   if (tab === "settings") renderSettings();
   try { window.scrollTo(0, 0); } catch (e) {}
@@ -5380,37 +5066,6 @@ function bindEvents() {
         sessionStorage.setItem("taillog_cmp_b", compareB);
       } catch (err) {}
       renderCompare();
-    }
-  });
-
-  const quizRoot = document.getElementById("quizRoot");
-  quizRoot.addEventListener("click", function (e) {
-    const modeBtn = e.target.closest("[data-quiz-mode]");
-    if (modeBtn) {
-      quizMode = modeBtn.dataset.quizMode;
-      quiz = buildQuizQuestion();
-      quizSelected = null;
-      renderQuiz();
-      return;
-    }
-    if (e.target.closest("#quizNextBtn")) {
-      quiz = buildQuizQuestion();
-      quizSelected = null;
-      renderQuiz();
-      return;
-    }
-    const choiceBtn = e.target.closest("[data-quiz-choice]");
-    if (choiceBtn && quizSelected === null && quiz) {
-      const cid = choiceBtn.dataset.quizChoice;
-      quizSelected = cid;
-      let streak = getQuizStreak();
-      if (cid === quiz.answerId) streak += 1;
-      else streak = 0;
-      lsSet(K("quiz_streak"), String(streak));
-      const high = getQuizHigh();
-      if (streak > high) lsSet(K("quiz_high"), String(streak));
-      renderQuiz();
-      renderStats();
     }
   });
 
