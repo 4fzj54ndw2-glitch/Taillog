@@ -137,7 +137,7 @@ button { color: inherit; }
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: calc(14px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
+  padding: calc(16px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 700px) {
@@ -154,6 +154,11 @@ button { color: inherit; }
 }
 
 .head-text { flex: 1; min-width: 0; }
+.head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+@media (max-width: 420px) {
+  .head-actions .btn { padding: 0 10px; font-size: 13px; }
+  .head-actions .btn svg { width: 14px; height: 14px; }
+}
 
 .page-title {
   margin: 0;
@@ -582,6 +587,113 @@ button { color: inherit; }
 .empty-title { font-size: 15px; font-weight: 800; color: var(--ink); }
 .empty-text { font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
 .empty-line { font-size: 13px; color: var(--ink-muted); padding: 6px 0; }
+
+/* ---------- 빈 검색 결과 빠른 추가 ---------- */
+.empty-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  margin: 12px auto 0;
+}
+.empty-actions .btn { width: 100%; white-space: normal; line-height: 1.25; padding: 10px 12px; min-height: 44px; }
+.empty-fr24 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: transform 0.1s;
+}
+.empty-fr24:active { transform: scale(0.97); }
+.empty-ride-link { justify-self: center; }
+
+/* ---------- 기체 기록 추가: 기종 선택 시트 ---------- */
+.pick-reg-inline { color: var(--accent); font-family: "JetBrains Mono", "Pretendard", monospace; }
+.picker-list { display: grid; gap: 6px; margin-top: 10px; }
+.picker-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 56px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.12s;
+}
+.picker-item:active { transform: scale(0.985); border-color: var(--accent); }
+.picker-sil { width: 64px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.picker-sil svg { width: 100%; height: 100%; display: block; }
+.picker-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.picker-name { font-size: 14px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.picker-meta { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+.picker-go { font-size: 22px; font-weight: 800; color: var(--ink-muted); flex-shrink: 0; }
+
+/* ---------- 내가 탄 비행기 ---------- */
+.rides-section { margin-bottom: 16px; }
+.rides-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.rides-head-text { min-width: 0; flex: 1; }
+.rides-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
+.rides-count {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--flown);
+  line-height: 1;
+}
+.rides-sub { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
+.rides-list { display: grid; gap: 10px; }
+.rides-empty { padding: 22px 14px; }
+.ride-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--flown);
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  gap: 5px;
+  box-shadow: var(--shadow);
+}
+.ride-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ride-date {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--flown);
+}
+.ride-km { font-size: 12px; font-weight: 800; color: var(--ink-muted); white-space: nowrap; }
+.ride-km.muted { font-weight: 600; opacity: 0.8; }
+.ride-route { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin-top: 1px; }
+.ride-code {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.ride-airport-name { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); }
+.ride-arrow { color: var(--accent); font-weight: 800; font-size: 14px; margin: 0 1px; }
+.ride-title { font-size: 13.5px; font-weight: 800; overflow-wrap: anywhere; }
+.ride-plane { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); overflow-wrap: anywhere; }
+.ride-reg { color: var(--ink); font-family: "JetBrains Mono", "Pretendard", monospace; font-weight: 800; }
+.ride-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.ride-actions { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.ride-actions .btn { flex: 1; min-height: 40px; padding: 0 8px; font-size: 13px; }
+.ride-confirm-text { flex: 1; font-size: 12.5px; font-weight: 800; color: var(--danger); }
+
 
 /* ---------- Sheets / modals ---------- */
 .backdrop {
@@ -1406,10 +1518,16 @@ textarea.field { resize: vertical; min-height: 84px; }
         <h1 class="page-title">테일로그</h1>
         <p class="page-sub">TailLog · 내 항공기 도감 · 등록부호 스포팅</p>
       </div>
-      <button class="btn primary" id="openAddBtn" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        기종 추가
-      </button>
+      <div class="head-actions">
+        <button class="btn secondary" id="openRideBtnHome" type="button" aria-label="탑승 기록 추가">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          탑승 기록
+        </button>
+        <button class="btn primary" id="openAddBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          기종 추가
+        </button>
+      </div>
     </header>
 
     <section class="stats-strip" aria-label="도감 달성 현황">
@@ -1593,6 +1711,147 @@ textarea.field { resize: vertical; min-height: 84px; }
       <div class="form-error" id="addFormError" role="alert" hidden></div>
       <button class="btn primary" type="submit">도감에 추가하기</button>
       <p class="footnote" style="margin:0;">* 표시는 필수 입력이에요. 추가한 기종은 상세 화면에서 삭제할 수 있어요.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ================= 기체 기록 추가: 기종 선택 시트 ================= -->
+<div class="backdrop" id="pickBackdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <div class="sheet-head">
+      <div class="sheet-head-text">
+        <div class="tag-row"><span class="pill custom">빠른 기록</span></div>
+        <h2 class="sheet-title" id="pickTitle">어떤 기종에 기록할까요?</h2>
+        <div class="sheet-sub">기종을 고르면 로그북 입력칸이 등록부호와 함께 바로 열려요</div>
+      </div>
+      <button class="icon-btn" id="closePickBtn" type="button" aria-label="닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="lead">등록부호 <strong class="pick-reg-inline" id="pickRegInline"></strong> 을(를) 남길 기종을 고르세요. 도감에 없으면 닫고 ‘새 기종으로 추가’에서 먼저 만들어 주세요.</p>
+    <div class="picker-list" id="pickerList"></div>
+  </div>
+</div>
+
+<!-- ================= 내가 탄 비행기: 탑승 기록 모달 ================= -->
+<div class="backdrop" id="rideBackdrop" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rideTitle">
+    <div class="sheet-head">
+      <div class="sheet-head-text">
+        <div class="tag-row"><span class="pill flown">탑승</span></div>
+        <h2 class="sheet-title" id="rideTitle">탑승 기록 추가</h2>
+        <div class="sheet-sub">날짜와 어디서 타고 어디서 내렸는지만 적어도 저장돼요</div>
+      </div>
+      <button class="icon-btn" id="closeRideBtn" type="button" aria-label="닫기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <form id="rideForm" class="form-stack" novalidate>
+      <label class="field-wrap">
+        <span class="field-label">기종 *</span>
+        <select class="field" name="aircraftId" id="rideAircraftSelect" aria-label="탄 비행기 기종"></select>
+      </label>
+      <div class="form-row">
+        <label class="field-wrap">
+          <span class="field-label">날짜 *</span>
+          <input class="field" name="date" type="date">
+        </label>
+        <label class="field-wrap">
+          <span class="field-label">편명</span>
+          <input class="field" name="flightNo" maxlength="10" placeholder="예: KE001" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field-wrap">
+          <span class="field-label">어디서 탔어요? (출발 공항)</span>
+          <input class="field" name="depAirport" list="airportList" maxlength="4" placeholder="예: ICN" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+        <label class="field-wrap">
+          <span class="field-label">어디서 내렸어요? (도착 공항)</span>
+          <input class="field" name="arrAirport" list="airportList" maxlength="4" placeholder="예: NRT" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+      </div>
+      <datalist id="airportList"></datalist>
+      <label class="field-wrap">
+        <span class="field-label">등록부호 (선택)</span>
+        <input class="field reg-input" name="reg" maxlength="10" placeholder="예: HL1234" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <details class="logbook-more" id="rideDetails">
+        <summary>상세 로그북 항목 펼치기 <span class="summary-sub">콜사인 · 항공사 · 게이트 · 활주로 · 시각 · 좌석 · 메모</span></summary>
+        <div class="logbook-grid">
+          <div class="group-label">기본 정보</div>
+          <div class="form-row">
+            <label class="field-wrap"><span class="field-label">항공사</span>
+              <input class="field" name="airline" maxlength="30" placeholder="예: 아시아나항공" autocomplete="off">
+            </label>
+            <label class="field-wrap"><span class="field-label">호출부호(콜사인)</span>
+              <input class="field" name="callsign" maxlength="10" placeholder="예: AAR102" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </label>
+          </div>
+          <div class="group-label">구간 · 게이트 · 활주로</div>
+          <div class="form-row">
+            <label class="field-wrap"><span class="field-label">출발 게이트</span>
+              <input class="field" name="depGate" maxlength="20" placeholder="예: T2 248" autocomplete="off">
+            </label>
+            <label class="field-wrap"><span class="field-label">도착 게이트/주기장</span>
+              <input class="field" name="arrGate" maxlength="20" placeholder="예: 98" autocomplete="off">
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field-wrap"><span class="field-label">이륙 활주로</span>
+              <input class="field" name="depRwy" maxlength="6" placeholder="예: 33L" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </label>
+            <label class="field-wrap"><span class="field-label">착륙 활주로</span>
+              <input class="field" name="arrRwy" maxlength="6" placeholder="예: 34L" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </label>
+          </div>
+          <div class="group-label">시간 · 비행 정보</div>
+          <div class="form-row">
+            <label class="field-wrap"><span class="field-label">출발 시각</span>
+              <input class="field" name="depTime" type="time">
+            </label>
+            <label class="field-wrap"><span class="field-label">도착 시각</span>
+              <input class="field" name="arrTime" type="time">
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field-wrap"><span class="field-label">비행 시간</span>
+              <input class="field" name="blockTime" maxlength="20" placeholder="예: 2h 15m (자동 계산)" autocomplete="off">
+            </label>
+            <label class="field-wrap"><span class="field-label">순항 고도</span>
+              <input class="field" name="cruiseAlt" maxlength="12" placeholder="예: FL370" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field-wrap"><span class="field-label">좌석 번호</span>
+              <input class="field" name="seat" maxlength="8" placeholder="예: 12K" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </label>
+            <label class="field-wrap"><span class="field-label">좌석 클래스</span>
+              <select class="field" name="cabin">
+                <option value="">선택 안 함</option>
+                <option value="economy">이코노미</option>
+                <option value="premium">프리미엄</option>
+                <option value="business">비즈니스</option>
+                <option value="first">퍼스트</option>
+                <option value="cockpit">조종석·훈련</option>
+              </select>
+            </label>
+          </div>
+          <div class="group-label">현장 · 메모</div>
+          <label class="field-wrap"><span class="field-label">기상 / METAR 메모</span>
+            <input class="field" name="weather" maxlength="80" placeholder="예: RJAA 130600Z 32008KT 9999 FEW030" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field-wrap"><span class="field-label">상세 메모</span>
+            <textarea class="field" name="note" rows="2" maxlength="500" placeholder="예: 창가 좌석, 기내식 메모"></textarea>
+          </label>
+        </div>
+      </details>
+      <div class="form-error" id="rideFormError" role="alert" hidden></div>
+      <div class="btn-row">
+        <button class="btn secondary" id="rideCancelBtn" type="button">취소</button>
+        <button class="btn primary" id="rideSubmitBtn" type="submit">탑승 기록 저장</button>
+      </div>
     </form>
   </div>
 </div>
@@ -2225,9 +2484,11 @@ function normalizeTails(raw) {
       if (!depAirport) depAirport = info.depAirport;
       if (!arrAirport) arrAirport = info.arrAirport;
     }
-    if (!reg && !flightNo) return;
     const kindRaw = tailStr(t.kind);
     const kind = (kindRaw === "spotted" || kindRaw === "flown" || kindRaw === "photo") ? kindRaw : "";
+    /* 탑승 기록은 등록부호·편명 없이 날짜·구간만 있어도 남긴다. 그 외 기록은 등록부호 또는 편명이 필수. */
+    const rideOnly = kind === "flown" && !!(date || depAirport || arrAirport);
+    if (!reg && !flightNo && !rideOnly) return;
     const cabinRaw = tailStr(t.cabin);
     const cabin = CABIN_LABELS[cabinRaw] ? cabinRaw : "";
     let routeOut = routeStr;
@@ -2595,7 +2856,7 @@ const FILTERS = [
   { key: "cargo", label: "화물기" },
   { key: "ga", label: "훈련기" },
   { key: "rare", label: "전설·희귀" },
-  { key: "flown", label: "탑승" },
+  { key: "flown", label: "내가 탄 비행기" },
   { key: "spotted", label: "목격" },
   { key: "unseen", label: "미수집" },
   { key: "fav", label: "즐겨찾기" }
@@ -3061,9 +3322,25 @@ function renderDex() {
 
   const grid = document.getElementById("grid");
   if (!filtered.length) {
+    const rawQ = searchQuery.trim();
+    const queryUpper = rawQ.toUpperCase();
+    let quickHtml = "";
+    if (rawQ) {
+      quickHtml = '<div class="empty-actions">' +
+        '<button class="btn primary" type="button" data-empty-action="record">+ “' + escapeHtml(queryUpper) + '” 기체 기록 추가</button>' +
+        '<button class="btn secondary" type="button" data-empty-action="new-aircraft">+ “' + escapeHtml(rawQ) + '” 새 기종으로 추가</button>' +
+        (looksLikeReg(rawQ)
+          ? '<a class="empty-fr24" href="' + escapeHtml(fr24AircraftUrl(rawQ)) + '" target="_blank" rel="noopener noreferrer">FR24에서 “' + escapeHtml(queryUpper) + '” 기체 조회 ↗</a>'
+          : "") +
+        '<button class="link-btn empty-ride-link" type="button" data-empty-action="ride">이 기체로 탑승 기록 추가</button>' +
+      '</div>';
+    }
     grid.innerHTML = '<div class="empty-box" style="grid-column: 1 / -1;">' +
-      '<div class="empty-title">조건에 맞는 기종이 없어요</div>' +
-      '<div class="empty-text">검색어를 지우거나 다른 필터를 골라 보세요. 도감에 없는 기체는 ‘+ 기종 추가’로 직접 넣을 수 있어요.</div>' +
+      '<div class="empty-title">' + (rawQ ? '‘' + escapeHtml(queryUpper) + '’ 검색 결과가 없어요' : '조건에 맞는 기종이 없어요') + '</div>' +
+      '<div class="empty-text">' + (rawQ
+        ? '검색어를 그대로 등록부호·새 기종으로 바로 넣거나, FR24에서 어떤 기종인지 확인한 뒤 기록해 보세요.'
+        : '검색어를 지우거나 다른 필터를 골라 보세요. 도감에 없는 기체는 ‘+ 기종 추가’로 직접 넣을 수 있어요.') + '</div>' +
+      quickHtml +
       '</div>';
     return;
   }
@@ -3112,7 +3389,7 @@ function toggleFav(plane) {
 
 /** 로그북 레코드 대표 표기(등록부호가 없으면 편명). */
 function tailLabel(t) {
-  return t.reg || t.flightNo || "기록";
+  return t.reg || t.flightNo || routeText(t) || "기록";
 }
 
 /** 레코드의 입력된 항목만 태그 문자열 배열로 만든다. */
@@ -3409,10 +3686,10 @@ function openDetail(id, opts) {
   document.body.classList.add("modal-open");
   sheet.scrollTop = keepScroll;
 
-  bindDetail(plane);
+  bindDetail(plane, opts);
 }
 
-function bindDetail(plane) {
+function bindDetail(plane, opts) {
   const sheet = document.getElementById("detailSheet");
   let editingId = null;
 
@@ -3551,7 +3828,7 @@ function bindDetail(plane) {
       const get = function (n) { return String(fd.get(n) || "").trim(); };
       const reg = get("reg").toUpperCase();
       const flightNo = get("flightNo").toUpperCase();
-      if (!reg && !flightNo) {
+      if (!reg && !flightNo && !(get("kind") === "flown" && (get("date") || get("depAirport") || get("arrAirport")))) {
         showErr("등록부호 또는 편명 중 하나는 꼭 입력해 주세요.");
         return;
       }
@@ -3612,13 +3889,29 @@ function bindDetail(plane) {
       }
       setTails(plane, next);
       setFlag(plane, "spotted", true);
-      toast(editingId ? "로그북 기록 수정됨" : ((normalized.reg || normalized.flightNo) + " 기록 추가!"));
+      if (get("kind") === "flown") setFlag(plane, "flown", true);
+      toast(editingId ? "로그북 기록 수정됨" : (tailLabel(normalized) + " 기록 추가!"));
       editingId = null;
       renderDex();
       renderStats();
       renderSettings();
       openDetail(plane.id, { keepScroll: true });
     });
+  }
+
+  /* 검색 결과에서 ‘기체 기록 추가’로 열린 경우: 등록부호를 미리 채우고 상세 로그북 입력칸을 바로 펼쳐 둔다. */
+  if (opts && opts.prefillReg && form) {
+    const regEl = form.elements["reg"];
+    if (regEl) regEl.value = opts.prefillReg;
+    if (detailsEl) detailsEl.open = true;
+    try {
+      setTimeout(function () {
+        try { form.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+        if (regEl) {
+          try { regEl.focus({ preventScroll: true }); } catch (e) { try { regEl.focus(); } catch (e2) {} }
+        }
+      }, 80);
+    } catch (e) {}
   }
 
   const delCustom = sheet.querySelector("#customDeleteBtn");
@@ -3663,7 +3956,9 @@ function closeDetail() {
 
 function updateModalLock() {
   const anyOpen = document.getElementById("detailBackdrop").classList.contains("open") ||
-    document.getElementById("addBackdrop").classList.contains("open");
+    document.getElementById("addBackdrop").classList.contains("open") ||
+    document.getElementById("pickBackdrop").classList.contains("open") ||
+    document.getElementById("rideBackdrop").classList.contains("open");
   document.body.classList.toggle("modal-open", anyOpen);
 }
 
@@ -3686,10 +3981,19 @@ function resetAddForm() {
   if (err) { err.textContent = ""; err.hidden = true; }
 }
 
-function openAdd() {
+function openAdd(opts) {
+  opts = opts || {};
   addCategory = "wide";
   resetAddForm();
   syncAddCategory();
+  const prefill = String(opts.prefill || "").trim();
+  if (prefill) {
+    const form = document.getElementById("addForm");
+    const nameEl = form ? form.elements["name"] : null;
+    const icaoEl = form ? form.elements["icao"] : null;
+    if (nameEl) nameEl.value = (looksLikeReg(prefill) ? prefill.toUpperCase() : prefill).slice(0, 40);
+    if (icaoEl) icaoEl.value = prefill.toUpperCase().replace(/\s+/g, "").slice(0, 10);
+  }
   const bd = document.getElementById("addBackdrop");
   bd.classList.add("open");
   bd.setAttribute("aria-hidden", "false");
@@ -3759,6 +4063,345 @@ function handleAddSubmit(e) {
   renderStats();
   renderSettings();
   toast(icao + " 도감에 추가!");
+}
+
+/* ================= 검색 결과 빠른 기록 · 기체 선택 시트 ================= */
+
+/** 등록부호처럼 보이는 검색어인지(FR24 조회 링크 표시 판단). */
+function looksLikeReg(q) {
+  const s = String(q || "").trim().toUpperCase();
+  if (!s) return false;
+  if (/^HL\d{3,4}$/.test(s)) return true;                // HL1234 (대한민국)
+  if (/^N\d{1,5}[A-Z]{0,2}$/.test(s)) return true;       // N172SP (미국)
+  if (/^[A-Z0-9]{2}-[A-Z0-9]{3}$/.test(s)) return true;  // 9V-SKA
+  if (/^[A-Z]{1,2}-[A-Z0-9]{3,5}$/.test(s)) return true; // B-1234, D-ABCD
+  if (/^[A-Z]{2,3}\d{3,4}[A-Z]?$/.test(s)) return true;   // JA802A
+  return false;
+}
+
+function fr24AircraftUrl(reg) {
+  return "https://www.flightradar24.com/data/aircraft/" + encodeURIComponent(String(reg || "").trim().toLowerCase());
+}
+
+let pickReg = "";
+
+function openPick(reg) {
+  pickReg = String(reg || "").trim().toUpperCase();
+  const list = document.getElementById("pickerList");
+  const regLabel = document.getElementById("pickRegInline");
+  if (regLabel) regLabel.textContent = pickReg || "새 기록";
+  if (list) {
+    list.innerHTML = getAllAircraft().map(function (p) {
+      return '<button class="picker-item" type="button" data-pick-plane="' + escapeHtml(p.id) + '">' +
+        '<span class="picker-sil" aria-hidden="true">' + svgSilhouette(p.sil) + '</span>' +
+        '<span class="picker-text">' +
+          '<span class="picker-name">' + escapeHtml(p.name) + '</span>' +
+          '<span class="picker-meta">' + escapeHtml(p.icao) + ' · ' + escapeHtml(p.maker) + (p.isCustom ? ' · 커스텀' : '') + '</span>' +
+        '</span>' +
+        '<span class="picker-go" aria-hidden="true">›</span>' +
+      '</button>';
+    }).join("");
+  }
+  const bd = document.getElementById("pickBackdrop");
+  bd.classList.add("open");
+  bd.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  const sheet = bd.querySelector(".sheet");
+  if (sheet) sheet.scrollTop = 0;
+}
+
+function closePick() {
+  const bd = document.getElementById("pickBackdrop");
+  bd.classList.remove("open");
+  bd.setAttribute("aria-hidden", "true");
+  updateModalLock();
+}
+
+function pickAircraftForRecord(id) {
+  const reg = pickReg;
+  closePick();
+  if (!reg) { openDetail(id); return; }
+  openDetail(id, { prefillReg: reg });
+}
+
+/* ================= 내가 탄 비행기 (탑승 기록) ================= */
+
+const AIRPORT_SUGGEST_ORDER = [
+  "ICN", "GMP", "CJU", "PUS", "NRT", "HND", "KIX", "FUK", "PVG", "PEK",
+  "HKG", "TPE", "BKK", "SIN", "MEL", "SYD", "LAX", "JFK", "CDG", "LHR"
+];
+
+let rideEditing = null; // { planeId, tailId } — 수정 중일 때만 값이 있다
+
+function fillAirportDatalist() {
+  const dl = document.getElementById("airportList");
+  if (!dl) return;
+  const seen = {};
+  const codes = [];
+  AIRPORT_SUGGEST_ORDER.forEach(function (c) { if (AIRPORTS[c] && !seen[c]) { seen[c] = true; codes.push(c); } });
+  Object.keys(AIRPORTS).forEach(function (c) { if (!seen[c]) { seen[c] = true; codes.push(c); } });
+  dl.innerHTML = codes.map(function (c) {
+    return '<option value="' + escapeHtml(c) + '">' + escapeHtml(AIRPORTS[c].name) + '</option>';
+  }).join("");
+}
+
+function rideAirportName(code) {
+  const c = String(code || "").toUpperCase();
+  return AIRPORTS[c] ? AIRPORTS[c].name : "";
+}
+
+function rideRecordKm(t) {
+  const codes = routeCodesOf(t);
+  if (codes.length < 2) return null;
+  let km = 0;
+  for (let i = 0; i < codes.length - 1; i++) km += haversineKm(AIRPORTS[codes[i]], AIRPORTS[codes[i + 1]]);
+  return Math.round(km);
+}
+
+/** 모든 기종의 탑승(kind === "flown") 기록을 최신 날짜순으로 모은다. */
+function getRideRecords() {
+  const out = [];
+  getAllAircraft().forEach(function (ac) {
+    getTails(ac).forEach(function (t) {
+      if (t.kind !== "flown") return;
+      out.push({ ac: ac, t: t, km: rideRecordKm(t) });
+    });
+  });
+  out.sort(function (a, b) {
+    const da = a.t.date || String(a.t.createdAt || "").slice(0, 10);
+    const db = b.t.date || String(b.t.createdAt || "").slice(0, 10);
+    if (da !== db) return String(db).localeCompare(String(da));
+    return String(b.t.createdAt || "").localeCompare(String(a.t.createdAt || ""));
+  });
+  return out;
+}
+
+function rideCardHtml(rec) {
+  const t = rec.t;
+  const ac = rec.ac;
+  const dateLabel = t.date || String(t.createdAt || "").slice(0, 10) || "날짜 없음";
+  const dep = t.depAirport || "";
+  const arr = t.arrAirport || "";
+  const depName = rideAirportName(dep);
+  const arrName = rideAirportName(arr);
+  const routeHtml = '<div class="ride-route">' +
+    '<span class="ride-code">' + escapeHtml(dep || "—") + '</span>' +
+    (depName ? '<span class="ride-airport-name">' + escapeHtml(depName) + '</span>' : "") +
+    '<span class="ride-arrow" aria-hidden="true">✈</span>' +
+    '<span class="ride-code">' + escapeHtml(arr || "—") + '</span>' +
+    (arrName ? '<span class="ride-airport-name">' + escapeHtml(arrName) + '</span>' : "") +
+  '</div>';
+  const titleParts = [];
+  if (t.flightNo) titleParts.push(t.flightNo);
+  if (t.airline) titleParts.push(t.airline);
+  const titleHtml = titleParts.length
+    ? '<div class="ride-title">' + escapeHtml(titleParts.join(" · ")) + '</div>'
+    : "";
+  const planeHtml = '<div class="ride-plane">' + escapeHtml(ac.name) + ' (' + escapeHtml(ac.icao) + ')' +
+    (t.reg ? ' · <strong class="ride-reg">' + escapeHtml(t.reg) + '</strong>' : "") + '</div>';
+  const kmHtml = rec.km !== null
+    ? '<span class="ride-km">약 ' + rec.km.toLocaleString() + ' km</span>'
+    : '<span class="ride-km muted">거리 —</span>';
+  const rt = routeText(t);
+  const tags = tailTags(t).filter(function (g) {
+    return g !== t.date && g !== t.reg && g !== t.flightNo && g !== t.airline && g !== rt;
+  });
+  return '<article class="ride-card" data-ride-card="' + escapeHtml(t.id) + '">' +
+    '<div class="ride-top">' +
+      '<span class="ride-date">' + escapeHtml(dateLabel) + '</span>' +
+      kmHtml +
+    '</div>' +
+    routeHtml +
+    titleHtml +
+    planeHtml +
+    (tags.length ? '<div class="ride-tags">' + tags.map(function (g) { return '<span class="log-tag">' + escapeHtml(g) + '</span>'; }).join("") + '</div>' : "") +
+    '<div class="ride-actions">' +
+      '<button class="btn secondary" type="button" data-edit-ride="' + escapeHtml(t.id) + '" data-ride-plane="' + escapeHtml(ac.id) + '">수정</button>' +
+      '<button class="btn danger" type="button" data-del-ride="' + escapeHtml(t.id) + '" data-ride-plane="' + escapeHtml(ac.id) + '">삭제</button>' +
+    '</div>' +
+  '</article>';
+}
+
+function fillRideAircraftSelect(selectedId) {
+  const sel = document.getElementById("rideAircraftSelect");
+  if (!sel) return;
+  const all = getAllAircraft();
+  sel.innerHTML = '<option value="">기종을 선택하세요</option>' + all.map(function (p) {
+    return '<option value="' + escapeHtml(p.id) + '"' + (p.id === selectedId ? ' selected' : '') + '>' +
+      escapeHtml(p.name) + ' (' + escapeHtml(p.icao) + ')' + (p.isCustom ? ' · 커스텀' : '') + '</option>';
+  }).join("");
+  if (!selectedId) sel.value = "";
+}
+
+function openRideModal(opts) {
+  opts = opts || {};
+  rideEditing = opts.edit || null;
+  fillAirportDatalist();
+  const form = document.getElementById("rideForm");
+  if (!form) return;
+  form.reset();
+  fillRideAircraftSelect(opts.aircraftId || "");
+  if (opts.aircraftId) {
+    const sel = form.elements["aircraftId"];
+    if (sel) sel.value = opts.aircraftId;
+  }
+  const set = function (name, val) { const el = form.elements[name]; if (el) el.value = val || ""; };
+  set("date", opts.date || todayStamp());
+  set("reg", opts.reg || "");
+  let hasExtra = false;
+  if (opts.record) {
+    const r = opts.record;
+    const fields = ["reg", "date", "flightNo", "depAirport", "arrAirport", "airline", "callsign", "depGate", "arrGate", "depRwy", "arrRwy", "depTime", "arrTime", "blockTime", "cruiseAlt", "seat", "cabin", "weather", "note"];
+    fields.forEach(function (n) {
+      set(n, r[n]);
+      if (n !== "reg" && n !== "date" && n !== "flightNo" && n !== "depAirport" && n !== "arrAirport" && r[n]) hasExtra = true;
+    });
+    const bt = form.elements["blockTime"];
+    if (bt) bt.dataset.auto = "0";
+  }
+  const err = document.getElementById("rideFormError");
+  if (err) { err.textContent = ""; err.hidden = true; }
+  const details = document.getElementById("rideDetails");
+  if (details) details.open = hasExtra;
+  const title = document.getElementById("rideTitle");
+  if (title) title.textContent = rideEditing ? "탑승 기록 수정" : "탑승 기록 추가";
+  const submitBtn = document.getElementById("rideSubmitBtn");
+  if (submitBtn) submitBtn.textContent = rideEditing ? "수정 저장" : "탑승 기록 저장";
+  const bd = document.getElementById("rideBackdrop");
+  bd.classList.add("open");
+  bd.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  const sheet = bd.querySelector(".sheet");
+  if (sheet) sheet.scrollTop = 0;
+}
+
+function closeRideModal() {
+  const bd = document.getElementById("rideBackdrop");
+  bd.classList.remove("open");
+  bd.setAttribute("aria-hidden", "true");
+  rideEditing = null;
+  updateModalLock();
+}
+
+function startEditRide(planeId, tailId) {
+  const plane = getAllAircraft().find(function (x) { return x.id === planeId; });
+  if (!plane) return;
+  const rec = getTails(plane).find(function (t) { return t.id === tailId; });
+  if (!rec) return;
+  openRideModal({ edit: { planeId: planeId, tailId: tailId }, aircraftId: planeId, record: rec });
+}
+
+function deleteRideRecord(planeId, tailId) {
+  const plane = getAllAircraft().find(function (x) { return x.id === planeId; });
+  if (!plane) return;
+  const next = getTails(plane).filter(function (t) { return t.id !== tailId; });
+  setTails(plane, next);
+  toast("탑승 기록 삭제됨");
+  renderDex();
+  renderStats();
+  renderSettings();
+}
+
+function handleRideSubmit(e) {
+  e.preventDefault();
+  const form = document.getElementById("rideForm");
+  const fd = new FormData(form);
+  const get = function (n) { return String(fd.get(n) || "").trim(); };
+  const errEl = document.getElementById("rideFormError");
+  function showErr(msg) {
+    if (!errEl) return;
+    errEl.textContent = msg;
+    errEl.hidden = false;
+    try { errEl.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (err) {}
+  }
+  const aircraftId = get("aircraftId");
+  const plane = getAllAircraft().find(function (x) { return x.id === aircraftId; });
+  if (!plane) { showErr("기종을 먼저 선택해 주세요."); return; }
+  const date = get("date");
+  if (!date) { showErr("날짜를 입력해 주세요."); return; }
+  const reg = get("reg").toUpperCase();
+  const flightNo = get("flightNo").toUpperCase();
+  const depAirport = get("depAirport").toUpperCase();
+  const arrAirport = get("arrAirport").toUpperCase();
+  if (reg && !/^[A-Z0-9-]{3,10}$/.test(reg)) {
+    showErr("등록부호를 확인해 주세요. 예: HL1234, B-1234, N172SP");
+    return;
+  }
+  if (depAirport && !/^[A-Z0-9]{3,4}$/.test(depAirport)) {
+    showErr("출발 공항은 3~4자리 공항 코드로 적어 주세요. 예: ICN");
+    return;
+  }
+  if (arrAirport && !/^[A-Z0-9]{3,4}$/.test(arrAirport)) {
+    showErr("도착 공항은 3~4자리 공항 코드로 적어 주세요. 예: NRT");
+    return;
+  }
+  const depTime = get("depTime");
+  const arrTime = get("arrTime");
+  let blockTime = get("blockTime");
+  if (!blockTime) blockTime = calcBlockTime(depTime, arrTime);
+
+  let sourcePlane = null;
+  let prevTail = null;
+  if (rideEditing) {
+    sourcePlane = getAllAircraft().find(function (x) { return x.id === rideEditing.planeId; }) || null;
+    if (sourcePlane) prevTail = getTails(sourcePlane).find(function (t) { return t.id === rideEditing.tailId; }) || null;
+  }
+  const targetPlane = plane;
+  if (!rideEditing) {
+    const existing = getTails(targetPlane);
+    const dup = existing.some(function (t) {
+      if (t.kind !== "flown" || t.date !== date) return false;
+      if (reg) return String(t.reg || "").toUpperCase() === reg;
+      return flightNo ? String(t.flightNo || "").toUpperCase() === flightNo : false;
+    });
+    if (dup) { showErr("같은 날짜에 같은 탑승 기록이 이미 있어요."); return; }
+  }
+  const recId = (rideEditing && rideEditing.tailId) || ("tail_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6));
+  const normalized = normalizeTails([{
+    id: recId,
+    reg: reg,
+    kind: "flown",
+    date: date,
+    airline: get("airline"),
+    flightNo: flightNo,
+    callsign: get("callsign"),
+    depAirport: depAirport,
+    arrAirport: arrAirport,
+    depGate: get("depGate"),
+    arrGate: get("arrGate"),
+    depRwy: get("depRwy"),
+    arrRwy: get("arrRwy"),
+    depTime: depTime,
+    arrTime: arrTime,
+    blockTime: blockTime,
+    cruiseAlt: get("cruiseAlt"),
+    seat: get("seat"),
+    cabin: get("cabin"),
+    weather: get("weather"),
+    note: get("note"),
+    createdAt: prevTail ? prevTail.createdAt : new Date().toISOString()
+  }])[0];
+  if (!normalized) {
+    showErr("탑승 기록을 다시 확인해 주세요.");
+    return;
+  }
+  if (rideEditing && sourcePlane && sourcePlane.id !== targetPlane.id) {
+    const rest = getTails(sourcePlane).filter(function (t) { return t.id !== rideEditing.tailId; });
+    setTails(sourcePlane, rest);
+    setTails(targetPlane, [normalized].concat(getTails(targetPlane)));
+  } else if (rideEditing) {
+    setTails(targetPlane, getTails(targetPlane).map(function (t) { return t.id === rideEditing.tailId ? normalized : t; }));
+  } else {
+    setTails(targetPlane, [normalized].concat(getTails(targetPlane)));
+  }
+  setFlag(targetPlane, "flown", true);
+  setFlag(targetPlane, "spotted", true);
+  const rideSummary = normalized.flightNo || normalized.reg || ((depAirport || arrAirport) ? ((depAirport || "?") + "→" + (arrAirport || "?")) : targetPlane.icao);
+  toast(rideEditing ? "탑승 기록 수정됨" : (rideSummary + " 탑승 기록 저장!"));
+  closeRideModal();
+  renderDex();
+  renderStats();
+  renderSettings();
 }
 
 /* ================= 비교 모드 ================= */
@@ -4118,6 +4761,13 @@ function renderStats() {
   const flightStats = computeFlightStats(s.recentTails);
   const badges = computeAchievements(s, flightStats);
   const unlockedCount = badges.filter(function (b) { return b.unlocked; }).length;
+  const rides = getRideRecords();
+  const ridesHtml = rides.length
+    ? '<div class="rides-list">' + rides.map(rideCardHtml).join("") + '</div>'
+    : '<div class="empty-box rides-empty">' +
+        '<div class="empty-title">아직 탄 비행기 기록이 없어요</div>' +
+        '<div class="empty-text">‘+ 탑승 기록 추가’로 날짜와 어디서 타고 어디서 내렸는지만 적어도 바로 남아요.</div>' +
+      '</div>';
 
   const badgesHtml = '<div class="badge-grid">' + badges.map(function (b) {
     return '<div class="badge ' + (b.unlocked ? "unlocked" : "") + '">' +
@@ -4226,6 +4876,19 @@ function renderStats() {
       '<h1 class="page-title">내 스포팅 로그</h1>' +
       '<p class="page-sub">희귀도 · 제조사 · 항공사별 수집 현황과 최근 등록부호</p>' +
     '</div></header>' +
+
+    '<section class="rides-section" aria-label="내가 탄 비행기">' +
+      '<div class="rides-head">' +
+        '<div class="rides-head-text">' +
+          '<h2 class="rides-title">내가 탄 비행기 <span class="rides-count">' + rides.length + '</span></h2>' +
+          '<div class="rides-sub">날짜 · 출발 → 도착 · 편명 · 기종 · 등록부호 · 추정 거리</div>' +
+        '</div>' +
+        '<button class="btn primary" id="openRideBtnStats" type="button">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+          '탑승 기록 추가</button>' +
+      '</div>' +
+      ridesHtml +
+    '</section>' +
 
     '<div class="card summary-card">' +
       '<div class="summary-top">' +
@@ -4567,6 +5230,39 @@ function setTab(tab) {
 function bindEvents() {
   document.getElementById("openAddBtn").addEventListener("click", openAdd);
   document.getElementById("closeAddBtn").addEventListener("click", closeAdd);
+  document.getElementById("openRideBtnHome").addEventListener("click", function () { openRideModal(); });
+  document.getElementById("closeRideBtn").addEventListener("click", closeRideModal);
+  document.getElementById("rideCancelBtn").addEventListener("click", closeRideModal);
+  document.getElementById("rideBackdrop").addEventListener("click", function (e) {
+    if (e.target.id === "rideBackdrop") closeRideModal();
+  });
+  document.getElementById("rideForm").addEventListener("submit", handleRideSubmit);
+  document.getElementById("rideForm").addEventListener("input", function (e) {
+    if (!e.target) return;
+    const name = e.target.name;
+    const f = document.getElementById("rideForm");
+    if (name === "depTime" || name === "arrTime") {
+      const dep = f.elements["depTime"] ? f.elements["depTime"].value : "";
+      const arr = f.elements["arrTime"] ? f.elements["arrTime"].value : "";
+      const calc = calcBlockTime(dep, arr);
+      const bt = f.elements["blockTime"];
+      if (bt && (String(bt.value).trim() === "" || bt.dataset.auto === "1")) {
+        bt.value = calc;
+        bt.dataset.auto = calc ? "1" : "0";
+      }
+    } else if (name === "blockTime") {
+      e.target.dataset.auto = "0";
+    }
+  });
+  document.getElementById("closePickBtn").addEventListener("click", closePick);
+  document.getElementById("pickBackdrop").addEventListener("click", function (e) {
+    if (e.target.id === "pickBackdrop") closePick();
+  });
+  document.getElementById("pickerList").addEventListener("click", function (e) {
+    const item = e.target.closest("[data-pick-plane]");
+    if (!item) return;
+    pickAircraftForRecord(item.dataset.pickPlane);
+  });
   document.getElementById("addBackdrop").addEventListener("click", function (e) {
     if (e.target.id === "addBackdrop") closeAdd();
   });
@@ -4582,6 +5278,23 @@ function bindEvents() {
 
   const grid = document.getElementById("grid");
   grid.addEventListener("click", function (e) {
+    const emptyBtn = e.target.closest("[data-empty-action]");
+    if (emptyBtn) {
+      const act = emptyBtn.dataset.emptyAction;
+      const q = searchQuery.trim();
+      if (act === "record") {
+        if (q) openPick(q.toUpperCase());
+      } else if (act === "new-aircraft") {
+        openAdd({ prefill: q });
+      } else if (act === "ride") {
+        const qUp = q.toUpperCase();
+        const matched = q ? getAllAircraft().find(function (p) {
+          return String(p.icao || "").toUpperCase() === qUp || String(p.name || "").toLowerCase() === q.toLowerCase();
+        }) : null;
+        openRideModal({ reg: looksLikeReg(q) ? qUp : "", aircraftId: matched ? matched.id : "" });
+      }
+      return;
+    }
     const card = e.target.closest(".plane-card");
     if (!card) return;
     const id = card.dataset.id;
@@ -4702,6 +5415,35 @@ function bindEvents() {
   });
 
   document.getElementById("statsRoot").addEventListener("click", function (e) {
+    if (e.target.closest("#openRideBtnStats")) {
+      openRideModal();
+      return;
+    }
+    const editBtn = e.target.closest("[data-edit-ride]");
+    if (editBtn) {
+      startEditRide(editBtn.dataset.ridePlane, editBtn.dataset.editRide);
+      return;
+    }
+    const delBtn = e.target.closest("[data-del-ride]");
+    if (delBtn) {
+      const card = delBtn.closest(".ride-card");
+      const actions = card ? card.querySelector(".ride-actions") : null;
+      if (actions) {
+        actions.innerHTML = '<span class="ride-confirm-text">이 탑승 기록을 삭제할까요?</span>' +
+          '<button class="btn secondary" type="button" data-cancel-del-ride>취소</button>' +
+          '<button class="btn danger-solid" type="button" data-confirm-del-ride="' + escapeHtml(delBtn.dataset.delRide) + '" data-ride-plane="' + escapeHtml(delBtn.dataset.ridePlane) + '">삭제</button>';
+      }
+      return;
+    }
+    if (e.target.closest("[data-cancel-del-ride]")) {
+      renderStats();
+      return;
+    }
+    const confirmDel = e.target.closest("[data-confirm-del-ride]");
+    if (confirmDel) {
+      deleteRideRecord(confirmDel.dataset.ridePlane, confirmDel.dataset.confirmDelRide);
+      return;
+    }
     const btn = e.target.closest("[data-open-plane]");
     if (!btn) return;
     openDetail(btn.dataset.openPlane);
@@ -4726,7 +5468,11 @@ function bindEvents() {
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if (document.getElementById("detailBackdrop").classList.contains("open")) {
+    if (document.getElementById("rideBackdrop").classList.contains("open")) {
+      closeRideModal();
+    } else if (document.getElementById("pickBackdrop").classList.contains("open")) {
+      closePick();
+    } else if (document.getElementById("detailBackdrop").classList.contains("open")) {
       closeDetail();
     } else if (document.getElementById("addBackdrop").classList.contains("open")) {
       closeAdd();
