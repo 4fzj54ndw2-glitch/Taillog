@@ -4,9 +4,12 @@
  *  · index.html 을 수정해 다시 배포할 때는 아래 CACHE 이름의 버전을
  *    올리면(v1 → v2) 기기에 있는 옛 캐시가 자동으로 교체된다.
  *  · v3: 검색 결과 0개 즉시 추가 · 내가 탄 비행기(탑승 기록) · 비교 탭 단순화
+ *  · v4: 탑승권 사진 온디바이스 OCR(Tesseract.js CDN 지연 로드) · 호출부호/편명 자동완성 · 외부 조회 바로가기
+ *  · Tesseract CDN 등 다른 출처(cross-origin) 요청은 아래 fetch 핸들러의 same-origin 가드
+ *    (url.origin !== self.location.origin)로 가로채지 않으므로 앱 셸 캐시를 깨뜨리지 않는다.
  * ================================================================== */
 
-const CACHE = 'taillog-pwa-v3';
+const CACHE = 'taillog-pwa-v4';
 
 const APP_SHELL = [
   './',

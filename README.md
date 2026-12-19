@@ -13,7 +13,7 @@
 taillog-pwa/
 ├── index.html              # 테일로그 본체 (단일 HTML · 모든 기능·데이터 포함)
 ├── manifest.webmanifest    # 앱 이름·아이콘·테마색·standalone 설정
-├── sw.js                   # Service Worker (오프라인 캐시: taillog-pwa-v3)
+├── sw.js                   # Service Worker (오프라인 캐시: taillog-pwa-v4)
 ├── netlify.toml            # Netlify 기본 설정 (publish ".", sw.js no-cache)
 ├── icons/
 │   ├── apple-touch-icon.png  # 180×180 RGB — 아이폰 홈 화면 아이콘
@@ -85,7 +85,7 @@ taillog-pwa/
 ## 5. 업데이트 · 관리 메모
 
 - **앱 내용을 고칠 때**: `index.html`(또는 매니페스트·아이콘)을 바꾼 뒤 `sw.js`의
-  `const CACHE = 'taillog-pwa-v3';` 를 `v4`, `v5`… 으로 올려 다시 배포하면
+  `const CACHE = 'taillog-pwa-v4';` 를 `v5`, `v6`… 으로 올려 다시 배포하면
   기기에 캐시된 옛 버전이 새 버전으로 교체됩니다.
 - **오프라인 전략**: `sw.js`는 설치 시 앱 셸(`./`, `index.html`, 매니페스트, 아이콘 3종)을
   캐시하고, 페이지 열기는 네트워크 우선(실패 시 캐시), 정적 파일은 stale-while-revalidate로 응답합니다.

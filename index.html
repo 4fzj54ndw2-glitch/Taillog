@@ -694,6 +694,57 @@ button { color: inherit; }
 .ride-actions .btn { flex: 1; min-height: 40px; padding: 0 8px; font-size: 13px; }
 .ride-confirm-text { flex: 1; font-size: 12.5px; font-weight: 800; color: var(--danger); }
 
+/* ---------- 탑승권 OCR 스캔 · 호출부호/편명 자동완성 · 외부 조회 ---------- */
+.bp-scan { display: grid; gap: 6px; margin: 0 0 12px; }
+.bp-scan-btn { white-space: normal; line-height: 1.25; padding: 10px 12px; }
+.bp-scan-note { margin: 0; font-size: 11px; line-height: 1.45; font-weight: 600; color: var(--ink-muted); text-align: center; }
+.bp-scan-status { display: grid; gap: 5px; margin-top: 2px; }
+.bp-scan-status .bar-track { height: 8px; }
+.bp-scan-status-text { font-size: 11.5px; font-weight: 700; line-height: 1.4; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; }
+.bp-scan-status.error .bp-scan-status-text { color: var(--danger); }
+.bp-scan-status.error .bar-fill { background: var(--danger); }
+.bp-scan-result {
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 9px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.bp-scan-result strong { font-weight: 800; }
+.bp-raw { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 0 10px; }
+.bp-raw > summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-size: 12px; font-weight: 800; color: var(--accent); }
+.bp-raw-text {
+  margin: 0 0 10px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.bp-lookup {
+  display: grid;
+  gap: 6px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  padding: 8px;
+}
+.bp-lookup-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.bp-lookup-btns .btn { flex: 1 1 140px; min-height: 40px; padding: 0 8px; font-size: 12.5px; text-decoration: none; }
+.bp-lookup-note { margin: 0; font-size: 11px; line-height: 1.45; font-weight: 600; color: var(--ink-muted); }
+.bp-autofill-hint { font-size: 11px; line-height: 1.45; font-weight: 600; color: var(--ink-muted); }
+
 
 /* ---------- Sheets / modals ---------- */
 .backdrop {
@@ -1666,6 +1717,21 @@ textarea.field { resize: vertical; min-height: 84px; }
       </button>
     </div>
 
+    <div class="bp-scan">
+      <button class="btn primary full bp-scan-btn" id="bpScanBtn" type="button">📷 탑승권 사진으로 자동 입력</button>
+      <input type="file" id="bpScanInput" accept="image/*" style="display:none">
+      <p class="bp-scan-note">사진은 서버로 전송되지 않고 기기 안에서만 읽어요. (첫 스캔 시 인식 데이터 다운로드로 몇 초 걸릴 수 있음)</p>
+      <div class="bp-scan-status" id="bpScanStatus" hidden>
+        <div class="bar-track"><div class="bar-fill" id="bpScanBar" style="width:0%"></div></div>
+        <div class="bp-scan-status-text" id="bpScanStatusText" role="status" aria-live="polite"></div>
+      </div>
+      <div class="bp-scan-result" id="bpScanResult" hidden role="status" aria-live="polite"></div>
+      <details class="bp-raw" id="bpRawDetails" hidden>
+        <summary>인식된 원문 보기</summary>
+        <pre class="bp-raw-text" id="bpRawText"></pre>
+      </details>
+    </div>
+
     <form id="rideForm" class="form-stack" novalidate>
       <label class="field-wrap">
         <span class="field-label">기종 *</span>
@@ -1692,6 +1758,13 @@ textarea.field { resize: vertical; min-height: 84px; }
         </label>
       </div>
       <datalist id="airportList"></datalist>
+      <div class="bp-lookup" id="bpLookup" hidden>
+        <div class="bp-lookup-btns">
+          <a class="btn secondary" id="bpFr24Link" href="https://www.flightradar24.com/" target="_blank" rel="noopener noreferrer">FR24 편명 조회 ↗</a>
+          <a class="btn secondary" id="bpAdsbLink" href="https://globe.adsbexchange.com/" target="_blank" rel="noopener noreferrer">ADS-B 리플레이 ↗</a>
+        </div>
+        <p class="bp-lookup-note">무료 웹앱이라 등록부호·시각 자동 조회는 불가해요. 편명·항공사만 자동 입력되며, 실제 기체 번호는 위 버튼으로 바로 확인할 수 있어요.</p>
+      </div>
       <label class="field-wrap">
         <span class="field-label">등록부호 (선택)</span>
         <input class="field reg-input" name="reg" maxlength="10" placeholder="예: HL1234" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -1708,6 +1781,7 @@ textarea.field { resize: vertical; min-height: 84px; }
               <input class="field" name="callsign" maxlength="10" placeholder="예: AAR102" autocomplete="off" autocapitalize="characters" spellcheck="false">
             </label>
           </div>
+          <div class="bp-autofill-hint">호출부호(KAL701)나 편명(KE701)을 입력하면 빈 항공사·편명·호출부호 칸이 자동으로 채워져요.</div>
           <div class="group-label">구간 · 게이트 · 활주로</div>
           <div class="form-row">
             <label class="field-wrap"><span class="field-label">출발 게이트</span>
@@ -3460,6 +3534,14 @@ function openDetail(id, opts) {
               '<input class="field" name="callsign" maxlength="10" placeholder="예: AAR102" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
             '</label>' +
           '</div>' +
+          '<div class="bp-autofill-hint">호출부호(KAL701)나 편명(KE701)을 입력하면 빈 항공사·편명·호출부호 칸이 자동으로 채워져요.</div>' +
+          '<div class="bp-lookup" id="tailLookup" hidden>' +
+            '<div class="bp-lookup-btns">' +
+              '<a class="btn secondary" id="tailFr24Link" href="https://www.flightradar24.com/" target="_blank" rel="noopener noreferrer">FR24 편명 조회 ↗</a>' +
+              '<a class="btn secondary" id="tailAdsbLink" href="https://globe.adsbexchange.com/" target="_blank" rel="noopener noreferrer">ADS-B 리플레이 ↗</a>' +
+            '</div>' +
+            '<p class="bp-lookup-note">무료 웹앱이라 등록부호·시각 자동 조회는 불가해요. 편명·항공사만 자동 입력되며, 실제 기체 번호는 위 버튼으로 바로 확인할 수 있어요.</p>' +
+          '</div>' +
           '<div class="group-label">구간 · 게이트 · 활주로</div>' +
           '<div class="form-row">' +
             '<label class="field-wrap"><span class="field-label">출발 게이트</span>' +
@@ -3653,6 +3735,10 @@ function bindDetail(plane, opts) {
   const errEl = sheet.querySelector("#tailFormError");
   const detailsEl = sheet.querySelector("#tailDetails");
 
+  function updateTailLookup() {
+    updateFlightLookupUI(form, sheet.querySelector("#tailLookup"), sheet.querySelector("#tailFr24Link"), sheet.querySelector("#tailAdsbLink"));
+  }
+
   function showErr(msg) {
     if (!errEl) return;
     errEl.textContent = msg;
@@ -3667,6 +3753,8 @@ function bindDetail(plane, opts) {
   function exitEditMode() {
     editingId = null;
     if (form) form.reset();
+    if (form) form.querySelectorAll("[data-autofill]").forEach(function (el) { el.dataset.autofill = "0"; });
+    updateTailLookup();
     if (titleEl) titleEl.textContent = "새 로그북 기록 추가";
     if (submitBtn) submitBtn.textContent = "기록 추가";
     if (cancelEditBtn) cancelEditBtn.hidden = true;
@@ -3698,6 +3786,8 @@ function bindDetail(plane, opts) {
     if (titleEl) titleEl.textContent = "로그북 기록 수정";
     if (submitBtn) submitBtn.textContent = "수정 저장";
     if (cancelEditBtn) cancelEditBtn.hidden = false;
+    form.querySelectorAll("[data-autofill]").forEach(function (el) { el.dataset.autofill = "0"; });
+    updateTailLookup();
     clearErr();
     try { form.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
   }
@@ -3716,6 +3806,11 @@ function bindDetail(plane, opts) {
     form.addEventListener("input", function (e) {
       if (!e.target) return;
       const name = e.target.name;
+      if (name === "callsign" || name === "flightNo") {
+        if (e.isTrusted) e.target.dataset.autofill = "0";
+        applyFlightAutofill(form, name);
+      }
+      if (name === "callsign" || name === "flightNo" || name === "date") updateTailLookup();
       if (name === "depTime" || name === "arrTime") {
         const dep = form.elements["depTime"] ? form.elements["depTime"].value : "";
         const arr = form.elements["arrTime"] ? form.elements["arrTime"].value : "";
@@ -4141,6 +4236,529 @@ function fillRideAircraftSelect(selectedId) {
   if (!selectedId) sel.value = "";
 }
 
+/* ================= 탑승권 OCR 스캔 · 호출부호/편명 자동완성 · 외부 조회 ================= */
+
+const BP_OCR_CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+const BP_OCR_MAX_SIDE = 1800;
+
+/* ICAO 호출부호 3글자 → { iata, airline } (주요 항공사 위주 보수적 매핑) */
+const CALLSIGN_AIRLINES = {
+  KAL: { iata: "KE", airline: "대한항공" },
+  AAR: { iata: "OZ", airline: "아시아나항공" },
+  TWB: { iata: "TW", airline: "티웨이항공" },
+  JNA: { iata: "LJ", airline: "진에어" },
+  JJA: { iata: "7C", airline: "제주항공" },
+  ABL: { iata: "BX", airline: "에어부산" },
+  ASV: { iata: "RS", airline: "에어서울" },
+  ESR: { iata: "ZE", airline: "이스타항공" },
+  APZ: { iata: "YP", airline: "에어프레미아" },
+  CES: { iata: "MU", airline: "중국동방항공" },
+  CCA: { iata: "CA", airline: "중국국제항공" },
+  ANA: { iata: "NH", airline: "전일본공수(ANA)" },
+  JAL: { iata: "JL", airline: "일본항공(JAL)" },
+  CPA: { iata: "CX", airline: "캐세이퍼시픽" },
+  SIA: { iata: "SQ", airline: "싱가포르항공" },
+  EVA: { iata: "BR", airline: "에바항공" },
+  CAL: { iata: "CI", airline: "중화항공" },
+  MAS: { iata: "MH", airline: "말레이시아항공" },
+  THA: { iata: "TG", airline: "타이항공" },
+  DAL: { iata: "DL", airline: "델타항공" },
+  UAL: { iata: "UA", airline: "유나이티드항공" },
+  AFR: { iata: "AF", airline: "에어프랑스" },
+  KLM: { iata: "KL", airline: "KLM네덜란드항공" },
+  BAW: { iata: "BA", airline: "영국항공" },
+  DLH: { iata: "LH", airline: "루프트한자" },
+  QFA: { iata: "QF", airline: "콴타스" },
+  UAE: { iata: "EK", airline: "에미레이트항공" },
+  QTR: { iata: "QR", airline: "카타르항공" }
+};
+const IATA_AIRLINES = (function () {
+  const out = {};
+  Object.keys(CALLSIGN_AIRLINES).forEach(function (icao) {
+    const v = CALLSIGN_AIRLINES[icao];
+    out[v.iata] = { icao: icao, airline: v.airline };
+  });
+  return out;
+})();
+
+function parseCallsignInfo(raw) {
+  const s = String(raw || "").toUpperCase().replace(/\s+/g, "");
+  const m = s.match(/^([A-Z]{3})(\d{1,4})$/);
+  if (!m || !CALLSIGN_AIRLINES[m[1]]) return null;
+  const a = CALLSIGN_AIRLINES[m[1]];
+  return { callsign: m[1] + m[2], flightNo: a.iata + m[2], airline: a.airline };
+}
+
+function parseFlightNoInfo(raw) {
+  const s = String(raw || "").toUpperCase().replace(/\s+/g, "");
+  const m = s.match(/^([A-Z0-9]{2})(\d{1,4})$/);
+  if (!m || !IATA_AIRLINES[m[1]]) return null;
+  const a = IATA_AIRLINES[m[1]];
+  return { callsign: a.icao + m[2], flightNo: m[1] + m[2], airline: a.airline };
+}
+
+function fillEmptyOrAuto(el, value) {
+  if (!el || !value) return false;
+  const cur = String(el.value || "").trim();
+  if (cur !== "" && el.dataset.autofill !== "1") return false;
+  if (cur === value) { el.dataset.autofill = "1"; return false; }
+  el.value = value;
+  el.dataset.autofill = "1";
+  return true;
+}
+
+/** 호출부호/편명 입력 시 비어 있거나 자동 입력된 항공사·편명·호출부호만 채운다. */
+function applyFlightAutofill(form, sourceName) {
+  if (!form || !form.elements) return;
+  const csEl = form.elements["callsign"];
+  const flEl = form.elements["flightNo"];
+  const alEl = form.elements["airline"];
+  if (sourceName === "callsign") {
+    const info = parseCallsignInfo(csEl ? csEl.value : "");
+    if (!info) return;
+    fillEmptyOrAuto(flEl, info.flightNo);
+    fillEmptyOrAuto(alEl, info.airline);
+  } else if (sourceName === "flightNo") {
+    const info = parseFlightNoInfo(flEl ? flEl.value : "");
+    if (!info) return;
+    fillEmptyOrAuto(csEl, info.callsign);
+    fillEmptyOrAuto(alEl, info.airline);
+  }
+}
+
+function flightLookupState(form) {
+  if (!form || !form.elements) return { flight: "", date: "" };
+  const fl = String((form.elements["flightNo"] && form.elements["flightNo"].value) || "").toUpperCase().replace(/\s+/g, "");
+  const csInfo = parseCallsignInfo(form.elements["callsign"] ? form.elements["callsign"].value : "");
+  let flight = "";
+  if (/^[A-Z0-9]{2}\d{1,4}$/.test(fl)) flight = fl;
+  else if (csInfo) flight = csInfo.flightNo;
+  const d = String((form.elements["date"] && form.elements["date"].value) || "");
+  return { flight: flight, date: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "" };
+}
+
+/** 편명/호출부호가 있으면 FR24·ADS-B 바로가기를 보여 주고 링크를 갱신한다. */
+function updateFlightLookupUI(form, box, frLink, adsbLink) {
+  if (!form || !box) return;
+  const st = flightLookupState(form);
+  box.hidden = !st.flight;
+  if (!st.flight) return;
+  if (frLink) frLink.href = "https://www.flightradar24.com/data/flights/" + encodeURIComponent(st.flight.toLowerCase());
+  if (adsbLink) adsbLink.href = st.date ? ("https://globe.adsbexchange.com/?replay=" + st.date + "-00:00") : "https://globe.adsbexchange.com/";
+}
+
+function updateRideLookup() {
+  const form = document.getElementById("rideForm");
+  updateFlightLookupUI(form, document.getElementById("bpLookup"), document.getElementById("bpFr24Link"), document.getElementById("bpAdsbLink"));
+}
+
+/* ---------- 탑승권 텍스트 파서 ---------- */
+
+const BP_MONTHS = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+/* 일반 영어 단어와 겹쳐 오탐이 나기 쉬운 공항 코드 — 문맥(→/FROM/TO/라벨) 없이는 쓰지 않는다. */
+const BP_AMBIGUOUS_AIRPORTS = { SEA: 1, CAN: 1, SIN: 1, SHE: 1, MAD: 1, GUM: 1, TSA: 1, DAD: 1, HAN: 1, DEL: 1, HAK: 1, THE: 1, AND: 1, FOR: 1 };
+
+function bpPad2(n) { return (n < 10 ? "0" : "") + n; }
+
+function bpValidYmd(y, m, d) {
+  if (!(y >= 1990 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function bpTimeFromMatch(m) {
+  if (!m) return "";
+  const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+  if (!(hh >= 0 && hh <= 23) || !(mm >= 0 && mm <= 59)) return "";
+  return bpPad2(hh) + ":" + bpPad2(mm);
+}
+
+function bpScanStatusLabel(status) {
+  const s = String(status || "").toLowerCase();
+  if (s.indexOf("loading tesseract") >= 0 || s.indexOf("initializing tesseract") >= 0) return "인식 엔진 불러오는 중";
+  if (s.indexOf("loading language") >= 0) return "인식 데이터 다운로드 중";
+  if (s.indexOf("initializing api") >= 0) return "탑승권 읽을 준비 중";
+  if (s.indexOf("recognizing") >= 0) return "탑승권 글자 읽는 중";
+  return "탑승권 분석 중";
+}
+
+function parseBoardingPassText(text) {
+  const up = String(text || "").toUpperCase().replace(/\r/g, "\n");
+  const out = { flightNo: "", depAirport: "", arrAirport: "", date: "", depGate: "", seat: "", depTime: "", cabin: "", reg: "" };
+
+  /* ---- 편명 ---- */
+  const flLabeled = up.match(/FLIGHT\s*(?:NO\.?|NUMBER|#)?[\s:.\-]{0,4}((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?\d{1,4})(?![A-Z0-9])/);
+  if (flLabeled) {
+    const code = flLabeled[1].replace(/\s+/g, "");
+    if (!/^[A-Z]\d{3}$/.test(code)) out.flightNo = code;
+  }
+  if (!out.flightNo) {
+    const cands = [];
+    const flRe = /(?:^|[^A-Z0-9])((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?\d{1,4})(?![A-Z0-9])/g;
+    let fm;
+    while ((fm = flRe.exec(up))) {
+      const code = fm[1].replace(/\s+/g, "");
+      if (/^[A-Z]\d{3}$/.test(code)) continue; /* A380·B738 같은 기종명 오탐 방지 */
+      if (!/^(?:[A-Z]{2}\d{1,4}|\d[A-Z]\d{1,4})$/.test(code)) continue; /* 라벨 없는 한 글자 접두사는 제외 */
+      const before = up.slice(Math.max(0, fm.index - 16), fm.index + 1);
+      if (/(?:GATE|SEAT|ROW|ZONE|CLASS|TERMINAL|RUNWAY|RWY|EXIT|BOARDING)\s*$/.test(before)) continue;
+      cands.push(code);
+    }
+    if (cands.length) {
+      const known = cands.find(function (c) { return IATA_AIRLINES[c.slice(0, 2)]; });
+      out.flightNo = known || cands[0];
+    }
+  }
+
+  /* ---- 출발·도착 공항 (문맥 우선, 모호한 단어는 문맥 없이 제외) ---- */
+  let dep = "", arr = "";
+  const arrowRe = /(?:^|[^A-Z0-9])([A-Z]{3})\s*(?:→|➔|➜|⇨|⇒|=>|->|>|-)\s*([A-Z]{3})(?![A-Z0-9])/g;
+  let am;
+  while ((am = arrowRe.exec(up))) {
+    if (am[1] !== am[2] && AIRPORTS[am[1]] && AIRPORTS[am[2]]) { dep = am[1]; arr = am[2]; break; }
+  }
+  const fromRe = /(?:^|[^A-Z0-9])(?:FROM|DEPARTURE|DEPART|DEP|ORIGIN|DEPARTS)[\s:.\-]{0,4}([A-Z]{3})(?![A-Z0-9])/;
+  const toRe = /(?:^|[^A-Z0-9])(?:TO|ARRIVAL|ARRIVE|ARR|DESTINATION|DEST)[\s:.\-]{0,4}([A-Z]{3})(?![A-Z0-9])/;
+  if (!dep && !arr) {
+    const fm = up.match(fromRe);
+    const tm = up.match(toRe);
+    if (fm && AIRPORTS[fm[1]]) dep = fm[1];
+    if (tm && AIRPORTS[tm[1]] && tm[1] !== dep) arr = tm[1];
+  }
+  if (!dep && !arr) {
+    const pairRe = /(?:^|[^A-Z0-9])([A-Z]{3})[\s\/|]+([A-Z]{3})(?![A-Z0-9])/g;
+    let pm;
+    while ((pm = pairRe.exec(up))) {
+      const a = pm[1], b = pm[2];
+      if (a === b || !AIRPORTS[a] || !AIRPORTS[b]) continue;
+      if (BP_AMBIGUOUS_AIRPORTS[a] && BP_AMBIGUOUS_AIRPORTS[b]) continue;
+      dep = a; arr = b; break;
+    }
+  }
+  if (!dep) {
+    const dm = up.match(fromRe);
+    if (dm && AIRPORTS[dm[1]]) dep = dm[1];
+  }
+  if (!arr) {
+    const vm = up.match(toRe);
+    if (vm && AIRPORTS[vm[1]] && vm[1] !== dep) arr = vm[1];
+  }
+  if (!dep && !arr) {
+    const tokenRe = /(?:^|[^A-Z0-9])([A-Z]{3})(?![A-Z0-9])/g;
+    const found = [];
+    let tk;
+    while ((tk = tokenRe.exec(up))) {
+      const c = tk[1];
+      if (!AIRPORTS[c] || BP_AMBIGUOUS_AIRPORTS[c]) continue;
+      if (found.indexOf(c) >= 0) continue;
+      found.push(c);
+      if (found.length >= 2) break;
+    }
+    if (found[0]) dep = found[0];
+    if (found[1]) arr = found[1];
+  }
+  out.depAirport = dep;
+  out.arrAirport = arr;
+
+  /* ---- 날짜 ---- */
+  const numDate = up.match(/(?:^|[^0-9])(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})(?![0-9])/);
+  if (numDate) {
+    const y = parseInt(numDate[1], 10), mo = parseInt(numDate[2], 10), d = parseInt(numDate[3], 10);
+    if (bpValidYmd(y, mo, d)) out.date = y + "-" + bpPad2(mo) + "-" + bpPad2(d);
+  }
+  if (!out.date) {
+    const txtRe = /(?:^|[^A-Z0-9])(\d{1,2})\s*([A-Z]{3})\s*(\d{2,4})?(?![A-Z0-9])/g;
+    let dm2;
+    while ((dm2 = txtRe.exec(up))) {
+      const d = parseInt(dm2[1], 10);
+      const mo = BP_MONTHS[dm2[2]];
+      if (!mo) continue;
+      let y = (new Date()).getFullYear();
+      if (dm2[3]) {
+        if (dm2[3].length === 2) y = 2000 + parseInt(dm2[3], 10);
+        else if (dm2[3].length === 4) y = parseInt(dm2[3], 10);
+        else continue;
+      }
+      if (bpValidYmd(y, mo, d)) { out.date = y + "-" + bpPad2(mo) + "-" + bpPad2(d); break; }
+    }
+  }
+
+  /* ---- 탑승 게이트 ---- */
+  const gateLabeled = up.match(/(?:^|[^A-Z0-9])(?:GATE|GTE|BOARDING\s*GATE)[\s:.\-#]{0,4}((?:T\d\s+)?[A-Z]?\d{1,3}[A-Z]?)(?![A-Z0-9])/);
+  if (gateLabeled) out.depGate = gateLabeled[1].replace(/\s+/g, " ").trim();
+  if (!out.depGate) {
+    const gOnly = up.match(/(?:^|[^A-Z0-9])(G\d{1,3})(?![A-Z0-9])/);
+    if (gOnly) out.depGate = gOnly[1];
+  }
+
+  /* ---- 좌석 ---- */
+  const seatLabeled = up.match(/(?:^|[^A-Z0-9])(?:SEAT(?:\s*NO\.?)?|SEATING)[\s:.\-#]{0,4}(\d{1,3}\s?[A-Z])(?![A-Z0-9])/);
+  if (seatLabeled) out.seat = seatLabeled[1].replace(/\s+/g, "");
+  if (!out.seat) {
+    const seatRe = /(?:^|[^A-Z0-9])(\d{1,2}[A-Z])(?![A-Z0-9])/g;
+    let sm;
+    while ((sm = seatRe.exec(up))) {
+      const before = up.slice(Math.max(0, sm.index - 16), sm.index + 1);
+      if (/(?:GATE|FLIGHT|ROUTE|RWY|RUNWAY|TERMINAL|ZONE|SEAT)\s*$/.test(before)) continue;
+      out.seat = sm[1];
+      break;
+    }
+  }
+
+  /* ---- 시각 (보딩 타임 라벨 우선 → 출발 라벨 → 첫 유효 HH:MM) ---- */
+  const timePart = "([01]?\\d|2[0-3])\\s*[:.]\\s*([0-5]\\d)";
+  const boardM = up.match(new RegExp("(?:BOARDING(?:\\s*TIME)?|BOARD\\s*AT)[\\s:.\\-]{0,5}" + timePart));
+  const departM = up.match(new RegExp("(?:DEPART(?:URE)?(?:\\s*TIME)?|DEP\\s*TIME|ETD|SCHED(?:ULED)?(?:\\s*TIME)?|STD)[\\s:.\\-]{0,5}" + timePart));
+  let timeStr = bpTimeFromMatch(boardM) || bpTimeFromMatch(departM);
+  if (!timeStr) {
+    const tmRe = /(?:^|[^0-9])([01]?\d|2[0-3])\s*[:.]\s*([0-5]\d)(?![0-9])/g;
+    let tm;
+    while ((tm = tmRe.exec(up))) {
+      timeStr = bpPad2(parseInt(tm[1], 10)) + ":" + tm[2];
+      break;
+    }
+  }
+  out.depTime = timeStr;
+
+  /* ---- 좌석 클래스 ---- */
+  if (/(?:^|[^A-Z])(?:FIRST\s*CLASS|CLASS[\s:.\-]{0,4}FIRST)(?![A-Z])/.test(up) || /(?:^|[^A-Z])FIRST(?![A-Z])(?!\s*NAME)/.test(up)) out.cabin = "first";
+  else if (/(?:^|[^A-Z])(?:BUSINESS|PRESTIGE)(?![A-Z])/.test(up)) out.cabin = "business";
+  else if (/(?:^|[^A-Z])PREMIUM(?![A-Z])/.test(up)) out.cabin = "premium";
+  else if (/(?:^|[^A-Z])(?:ECONOMY|COACH)(?![A-Z])/.test(up)) out.cabin = "economy";
+
+  /* ---- 등록부호 (확실한 패턴만) ---- */
+  const regPatterns = [
+    /(?:^|[^A-Z0-9])(HL\s?\d{4})(?![A-Z0-9])/,
+    /(?:^|[^A-Z0-9])(B-\s?\d{3,4})(?![A-Z0-9])/,
+    /(?:^|[^A-Z0-9])(JA\s?\d{3,4}[A-Z]?)(?![A-Z0-9])/,
+    /(?:^|[^A-Z0-9])(N\d{2,5}[A-Z]{0,2})(?![A-Z0-9])/,
+    /(?:^|[^A-Z0-9])([A-Z]{1,2}-\s?[A-Z0-9]{3,5})(?![A-Z0-9])/
+  ];
+  for (let i = 0; i < regPatterns.length && !out.reg; i++) {
+    const rm = up.match(regPatterns[i]);
+    if (rm) out.reg = rm[1].replace(/\s+/g, "").toUpperCase();
+  }
+
+  return out;
+}
+
+/* ---------- 탑승권 이미지 전처리 · OCR ---------- */
+
+let bpTessPromise = null;
+let bpScanBusy = false;
+let bpScanToken = 0;
+
+/** Tesseract.js는 스캔 버튼을 눌렀을 때만 CDN에서 지연 로드한다(초기 로딩·오프라인 동작 보존). */
+function loadTesseract() {
+  if (window.Tesseract && typeof window.Tesseract.recognize === "function") return Promise.resolve(window.Tesseract);
+  if (bpTessPromise) return bpTessPromise;
+  bpTessPromise = new Promise(function (resolve, reject) {
+    const s = document.createElement("script");
+    s.src = BP_OCR_CDN;
+    s.async = true;
+    s.onload = function () {
+      if (window.Tesseract && typeof window.Tesseract.recognize === "function") resolve(window.Tesseract);
+      else { bpTessPromise = null; reject(new Error("Tesseract not available")); }
+    };
+    s.onerror = function () {
+      bpTessPromise = null;
+      if (s.parentNode) s.parentNode.removeChild(s);
+      reject(new Error("Tesseract load failed"));
+    };
+    document.head.appendChild(s);
+  });
+  return bpTessPromise;
+}
+
+/** 이미지를 긴 변 최대 1800px로 줄이고 그레이스케일 + 약한 대비 향상을 적용해 data URL로 돌려준다. */
+function preprocessBoardingPassImage(file) {
+  return new Promise(function (resolve, reject) {
+    let url = "";
+    try { url = URL.createObjectURL(file); } catch (e) { reject(new Error("IMAGE_DECODE")); return; }
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const nw = img.naturalWidth || img.width;
+        const nh = img.naturalHeight || img.height;
+        if (!nw || !nh) throw new Error("IMAGE_DECODE");
+        const scale = Math.min(1, BP_OCR_MAX_SIDE / Math.max(nw, nh));
+        const w = Math.max(1, Math.round(nw * scale));
+        const h = Math.max(1, Math.round(nh * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const idata = ctx.getImageData(0, 0, w, h);
+        const d = idata.data;
+        const contrast = 1.35;
+        for (let i = 0; i < d.length; i += 4) {
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          let v = (g - 128) * contrast + 128;
+          v = v < 0 ? 0 : (v > 255 ? 255 : v);
+          d[i] = v; d[i + 1] = v; d[i + 2] = v;
+        }
+        ctx.putImageData(idata, 0, 0);
+        try { URL.revokeObjectURL(url); } catch (e2) {}
+        resolve(canvas.toDataURL("image/jpeg", 0.92));
+      } catch (e) {
+        try { URL.revokeObjectURL(url); } catch (e2) {}
+        reject(new Error("IMAGE_DECODE"));
+      }
+    };
+    img.onerror = function () {
+      try { URL.revokeObjectURL(url); } catch (e2) {}
+      reject(new Error("IMAGE_DECODE"));
+    };
+    img.src = url;
+  });
+}
+
+function bpScanSetStatus(pct, text, isError) {
+  const st = document.getElementById("bpScanStatus");
+  const bar = document.getElementById("bpScanBar");
+  const tx = document.getElementById("bpScanStatusText");
+  if (!st) return;
+  st.hidden = false;
+  st.classList.toggle("error", !!isError);
+  const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  if (bar) bar.style.width = p + "%";
+  if (tx) tx.textContent = text || "";
+}
+
+function bpScanReset() {
+  const st = document.getElementById("bpScanStatus");
+  const bar = document.getElementById("bpScanBar");
+  const tx = document.getElementById("bpScanStatusText");
+  const res = document.getElementById("bpScanResult");
+  const raw = document.getElementById("bpRawDetails");
+  const rawTxt = document.getElementById("bpRawText");
+  const input = document.getElementById("bpScanInput");
+  if (st) { st.hidden = true; st.classList.remove("error"); }
+  if (bar) bar.style.width = "0%";
+  if (tx) tx.textContent = "";
+  if (res) { res.hidden = true; res.innerHTML = ""; }
+  if (raw) raw.hidden = true;
+  if (rawTxt) rawTxt.textContent = "";
+  if (input) input.value = "";
+}
+
+function bpScanError(msg) {
+  bpScanSetStatus(0, msg, true);
+  toast(msg);
+}
+
+/** OCR 결과를 ‘탑승 기록 추가’ 입력칸에만 채운다(자동 저장하지 않음). 채운 항목 수를 돌려준다. */
+function applyBoardingPassToRideForm(parsed) {
+  const form = document.getElementById("rideForm");
+  if (!form || !parsed) return 0;
+  const fields = ["flightNo", "depAirport", "arrAirport", "date", "depGate", "seat", "depTime", "cabin", "reg"];
+  let count = 0;
+  fields.forEach(function (name) {
+    const val = parsed[name];
+    if (!val) return;
+    const el = form.elements[name];
+    if (!el) return;
+    el.value = val;
+    el.dataset.autofill = "0";
+    count++;
+  });
+  if (parsed.depTime) {
+    const bt = form.elements["blockTime"];
+    const arrT = form.elements["arrTime"] ? form.elements["arrTime"].value : "";
+    if (bt && String(bt.value).trim() === "" && arrT) {
+      const calc = calcBlockTime(parsed.depTime, arrT);
+      if (calc) { bt.value = calc; bt.dataset.auto = "1"; }
+    }
+  }
+  applyFlightAutofill(form, "flightNo");
+  const details = document.getElementById("rideDetails");
+  if (details && (parsed.depGate || parsed.seat || parsed.depTime || parsed.cabin)) details.open = true;
+  const err = document.getElementById("rideFormError");
+  if (err) { err.textContent = ""; err.hidden = true; }
+  updateRideLookup();
+  return count;
+}
+
+async function handleBoardingPassFile(file) {
+  if (!file || bpScanBusy) return;
+  if (file.type && !/^image\//.test(String(file.type))) {
+    bpScanError("이미지 파일만 스캔할 수 있어요.");
+    return;
+  }
+  const token = ++bpScanToken;
+  bpScanBusy = true;
+  const btn = document.getElementById("bpScanBtn");
+  const res = document.getElementById("bpScanResult");
+  const rawDetails = document.getElementById("bpRawDetails");
+  const rawTextEl = document.getElementById("bpRawText");
+  if (btn) { btn.disabled = true; btn.textContent = "📷 탑승권 읽는 중…"; }
+  if (res) { res.hidden = true; res.innerHTML = ""; }
+  if (rawDetails) rawDetails.hidden = true;
+  bpScanSetStatus(0, "사진 준비 중 · 0%", false);
+  try {
+    const imageDataUrl = await preprocessBoardingPassImage(file);
+    if (token !== bpScanToken) return;
+    if (navigator.onLine === false) throw new Error("OFFLINE");
+    bpScanSetStatus(3, "인식 엔진 불러오는 중 · 3%", false);
+    let T;
+    try { T = await loadTesseract(); }
+    catch (loadErr) { throw new Error("OFFLINE"); }
+    if (token !== bpScanToken) return;
+    const result = await T.recognize(imageDataUrl, "eng", {
+      logger: function (m) {
+        if (token !== bpScanToken || !m || typeof m.progress !== "number") return;
+        const pct = Math.min(99, 5 + Math.round(m.progress * 94));
+        bpScanSetStatus(pct, bpScanStatusLabel(m.status) + " · " + pct + "%", false);
+      }
+    });
+    if (token !== bpScanToken) return;
+    const rawText = (result && result.data && result.data.text) ? String(result.data.text) : "";
+    bpScanSetStatus(100, "탑승권 인식 완료 · 100%", false);
+    if (rawDetails) rawDetails.hidden = false;
+    if (rawTextEl) rawTextEl.textContent = rawText.trim() || "(인식된 글자가 없어요)";
+    const parsed = parseBoardingPassText(rawText);
+    const count = applyBoardingPassToRideForm(parsed);
+    if (res) {
+      res.hidden = false;
+      if (count > 0) {
+        const parts = [];
+        if (parsed.flightNo) parts.push("편명 " + parsed.flightNo);
+        if (parsed.depAirport) parts.push("출발 " + parsed.depAirport);
+        if (parsed.arrAirport) parts.push("도착 " + parsed.arrAirport);
+        if (parsed.date) parts.push("날짜 " + parsed.date);
+        if (parsed.depGate) parts.push("게이트 " + parsed.depGate);
+        if (parsed.seat) parts.push("좌석 " + parsed.seat);
+        if (parsed.depTime) parts.push("시각 " + parsed.depTime);
+        if (parsed.cabin) parts.push("클래스 " + (CABIN_LABELS[parsed.cabin] || parsed.cabin));
+        if (parsed.reg) parts.push("등록부호 " + parsed.reg);
+        res.innerHTML = '<strong>탑승권에서 ' + count + '개 항목을 입력칸에 채웠어요.</strong> ' +
+          escapeHtml(parts.join(" · ")) +
+          ' — 자동 저장은 하지 않았어요. 확인·수정 후 ‘탑승 기록 저장’을 눌러 주세요.';
+      } else {
+        res.innerHTML = '<strong>탑승권에서 확실한 항목을 찾지 못했어요.</strong> ‘인식된 원문 보기’를 확인하거나 직접 입력해 주세요.';
+      }
+    }
+    toast(count > 0 ? "탑승권에서 " + count + "개 항목을 채웠어요 — 확인 후 저장하세요" : "탑승권 글자를 찾지 못했어요");
+  } catch (err) {
+    if (token !== bpScanToken) return;
+    const msg = String((err && err.message) || "");
+    if (msg === "OFFLINE" || navigator.onLine === false || /fetch|network/i.test(msg)) {
+      bpScanError("인터넷 연결을 확인한 뒤 다시 시도해 주세요.");
+    } else if (msg === "IMAGE_DECODE") {
+      bpScanError("사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+    } else {
+      bpScanError("탑승권을 읽지 못했어요. 사진을 밝게 다시 찍거나 직접 입력해 주세요.");
+    }
+  } finally {
+    bpScanBusy = false;
+    const btnNow = document.getElementById("bpScanBtn");
+    if (btnNow) { btnNow.disabled = false; btnNow.textContent = "📷 탑승권 사진으로 자동 입력"; }
+    const inputNow = document.getElementById("bpScanInput");
+    if (inputNow) inputNow.value = "";
+  }
+}
+
 function openRideModal(opts) {
   opts = opts || {};
   rideEditing = opts.edit || null;
@@ -4148,6 +4766,9 @@ function openRideModal(opts) {
   const form = document.getElementById("rideForm");
   if (!form) return;
   form.reset();
+  bpScanToken++;
+  bpScanReset();
+  form.querySelectorAll("[data-autofill]").forEach(function (el) { el.dataset.autofill = "0"; });
   fillRideAircraftSelect(opts.aircraftId || "");
   if (opts.aircraftId) {
     const sel = form.elements["aircraftId"];
@@ -4181,6 +4802,7 @@ function openRideModal(opts) {
   document.body.classList.add("modal-open");
   const sheet = bd.querySelector(".sheet");
   if (sheet) sheet.scrollTop = 0;
+  updateRideLookup();
 }
 
 function closeRideModal() {
@@ -4924,10 +5546,23 @@ function bindEvents() {
     if (e.target.id === "rideBackdrop") closeRideModal();
   });
   document.getElementById("rideForm").addEventListener("submit", handleRideSubmit);
+  document.getElementById("bpScanBtn").addEventListener("click", function () {
+    const input = document.getElementById("bpScanInput");
+    if (input) input.click();
+  });
+  document.getElementById("bpScanInput").addEventListener("change", function (e) {
+    const f = e.target && e.target.files && e.target.files[0];
+    if (f) handleBoardingPassFile(f);
+  });
   document.getElementById("rideForm").addEventListener("input", function (e) {
     if (!e.target) return;
     const name = e.target.name;
     const f = document.getElementById("rideForm");
+    if (name === "callsign" || name === "flightNo") {
+      if (e.isTrusted) e.target.dataset.autofill = "0";
+      applyFlightAutofill(f, name);
+    }
+    if (name === "callsign" || name === "flightNo" || name === "date") updateRideLookup();
     if (name === "depTime" || name === "arrTime") {
       const dep = f.elements["depTime"] ? f.elements["depTime"].value : "";
       const arr = f.elements["arrTime"] ? f.elements["arrTime"].value : "";
